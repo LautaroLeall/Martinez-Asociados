@@ -1,0 +1,17 @@
+{
+  "name": "Martínez & Asociados — Asesores Contables",
+  "short_name": "Martínez & Asociados",
+  "description": "Estudio contable e impositivo en San Luis 309, San Miguel de Tucumán. Impuestos (ARCA/AFIP, DGR Tucumán, TEM), balances CGCET, auditoría, procesos y RR.HH. para PyMEs.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F8F7",
+  "theme_color": "#0D5257",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
