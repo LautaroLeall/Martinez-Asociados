@@ -1,8 +1,9 @@
 // Footer.jsx — Cierre institucional sobrio en #073539 con datos verificados de San Luis 309
-import { Clock, ExternalLink, Instagram, MapPin, Phone } from 'lucide-react';
+import { Clock, ExternalLink, Instagram, MapPin } from 'lucide-react';
 import { NAV_LINKS, STUDIO_INFO } from '@/data/studioConfig';
 import { buildWhatsAppUrl, getGoogleMapsUrl, getInstagramUrl } from '@/lib/contact';
 import { BrandMark } from '@/components/ui/BrandMark';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 
 export function Footer({ onNavigateSection }) {
   const currentYear = new Date().getFullYear();
@@ -76,7 +77,7 @@ export function Footer({ onNavigateSection }) {
               </span>
             </div>
             <div className="flex items-center gap-2.5">
-              <Phone className="w-4 h-4 text-accent-gold shrink-0" aria-hidden="true" />
+              <WhatsAppIcon className="w-4 h-4 text-accent-gold shrink-0" />
               <a
                 href={buildWhatsAppUrl()}
                 target="_blank"

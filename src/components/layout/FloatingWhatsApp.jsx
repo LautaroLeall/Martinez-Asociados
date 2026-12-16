@@ -1,10 +1,11 @@
 // FloatingWhatsApp.jsx — Botón flotante discreto que se oculta automáticamente al abrir cualquier Drawer
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ExternalLink, MessageSquare, X } from 'lucide-react';
+import { ArrowRight, ExternalLink, X } from 'lucide-react';
 import { QUICK_WHATSAPP_OPTIONS, STUDIO_INFO } from '@/data/studioConfig';
 import { buildWhatsAppUrl, openExternalInNewTab } from '@/lib/contact';
 import { useAnyDrawerOpen } from '@/components/ui/Drawer';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { EASE_EXECUTIVE } from '@/lib/motion';
 
 export function FloatingWhatsApp({ open, onToggle, onClose, onGoToContactForm }) {
@@ -148,7 +149,7 @@ export function FloatingWhatsApp({ open, onToggle, onClose, onGoToContactForm })
             }
             className="inline-flex items-center gap-2 rounded-full bg-whatsapp text-on-primary px-4 py-2.5 min-h-[44px] shadow-cta hover:bg-whatsapp-hover hover:-translate-y-0.5 active:scale-[0.98] transition-[background-color,transform,box-shadow] duration-200 ease-executive"
           >
-            <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <WhatsAppIcon className="w-[18px] h-[18px] shrink-0" />
             <span className="text-sm font-semibold whitespace-nowrap">
               Consultar
               <span className="hidden sm:inline"> por WhatsApp</span>

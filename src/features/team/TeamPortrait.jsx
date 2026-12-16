@@ -11,7 +11,10 @@ export function TeamPortrait({ member, size = 'md' }) {
       <img
         src={member.photo}
         alt={`${member.name} — ${member.title}`}
+        width={512}
+        height={512}
         loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className="w-full h-full object-cover object-top rounded-full"
       />

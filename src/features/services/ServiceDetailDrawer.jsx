@@ -23,7 +23,10 @@ function LeadAvatar({ name, photo }) {
       <img
         src={photo}
         alt={name}
+        width={48}
+        height={48}
         loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className="w-12 h-12 rounded-full object-cover object-top border-2 border-primary shrink-0"
       />
