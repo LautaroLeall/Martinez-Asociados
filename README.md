@@ -15,7 +15,7 @@ Construida 100% custom en **JavaScript ESM (`.js` / `.jsx`) + React 19 + Vite 6 
 - **Equipo Multidisciplinario (`#equipo`)**: los 7 integrantes filtrables por área con los 6 retratos reales en `public/images/team/` (`object-cover object-top`), monograma editorial `RP` para Rocío Paz (sin fotos inventadas) y `TeamMemberDrawer` con `shortName` explícito.
 - **Centro de Recursos y FAQ (`#vencimientos`)**: vencimientos clave de Tucumán (_ARCA/AFIP_, _DGR Tucumán_, _TEM / F.931_), checklist mensual interactivo descargable en `.txt`, drawer de configuración de alertas por WhatsApp y preguntas frecuentes en acordeón.
 - **Formulario Inteligente `(381)` y Mapa San Luis 309 (`#contacto`)**: motivos/consultas adaptativos según el área elegida, máscara telefónica `(381)`, validación en tiempo real (`touched` + `role="alert"`), vista previa en vivo para WhatsApp (`https://wa.me/5493815865561?text=...`), tarjeta de ubicación con mapa corregido de **San Luis 309** (entre Crisóstomo Álvarez y San Lorenzo) y enlace directo a Google Maps.
-- **SEO/GEO Local Automatizado**: `scripts/seoAutoPlugin.mjs` genera `robots.txt`, `sitemap.xml`, `manifest.json`, `llms.txt`, `.well-known/security.txt` y sincroniza `JSON-LD` (`AccountingService`, `WebSite`, `FAQPage`, `PostalAddress`, `GeoCoordinates`) en cada build.
+- **SEO/GEO Local Automatizado**: `scripts/seoAutoPlugin.mjs` apunta actualmente a `https://martinez-asociadoss.vercel.app/` (y permite migrar al dominio definitivo solo configurando `VITE_APP_URL` en Vercel), genera `robots.txt`, `sitemap.xml` (con `image:image`), `manifest.json` (con íconos PWA `192`/`512`/`maskable`), `llms.txt`, `.well-known/security.txt`, sincroniza `og:image` / `twitter:image` (`og-banner.png`, `1200x630`, `~73 KB` para vista previa instantánea en WhatsApp) y `JSON-LD` (`AccountingService`, `WebSite`, `FAQPage`, `PostalAddress`, `GeoCoordinates`) en cada build.
 
 ---
 
@@ -31,7 +31,15 @@ Frontend/
 ├── vercel.json                 # Headers de seguridad (CSP, HSTS, Permissions-Policy) y cache
 ├── public/
 │   ├── favicon.svg             # Isotipo "X" en #0D5257 + #C59B47
-│   ├── images/team/            # 6 retratos reales validados (.jpg)
+│   ├── favicon.ico             # ICO multi-resolución (16, 32 y 48 px)
+│   ├── favicon-16x16.png       # Favicon PNG 16x16
+│   ├── favicon-32x32.png       # Favicon PNG 32x32
+│   ├── apple-touch-icon.png    # Ícono opaco 180x180 para iOS Home Screen y Safari
+│   ├── icon-192.png            # Ícono PWA 192x192
+│   ├── icon-512.png            # Ícono PWA 512x512 y logo Schema.org
+│   ├── icon-maskable-512.png   # Ícono adaptable Android (maskable)
+│   ├── og-banner.png           # Tarjeta de compartir 1200x630 (< 80 KB) para WhatsApp/OG/X
+│   ├── images/team/            # 6 retratos reales optimizados (512x512, ~35-43 KB c/u)
 │   └── (generados por build: robots.txt, sitemap.xml, manifest.json, llms.txt, .well-known/security.txt)
 ├── scripts/
 │   └── seoAutoPlugin.mjs       # Plugin Vite SEO/GEO automático
@@ -110,4 +118,4 @@ npm run verify
 
 - **El puerto `5173` está ocupado:** ejecutá `npx vite --port 5174`.
 - **Error de pruebas en Node:** confirmá versión `node -v` (`>= 20`) y ejecutá `npm run verify` desde `Frontend/` (las pruebas de `seo.test.mjs` también verifican los archivos generados por `npm run build` en `dist/`).
-- **Cambios en URL de producción:** configurá `VITE_APP_URL=https://tu-dominio.com.ar` en las variables de entorno de Vercel para que `seoAutoPlugin.mjs` actualice `canonical`, `sitemap.xml`, `robots.txt` y `JSON-LD` automáticamente en el build.
+- **Migración futura al dominio oficial:** actualmente el sitio apunta por defecto a `https://martinez-asociadoss.vercel.app/`. Cuando contrates el dominio definitivo (ej. `https://martinezyasociados.com.ar`), solo configurá `VITE_APP_URL=https://tu-dominio.com.ar` en **Vercel → Settings → Environment Variables** y redeployá: `seoAutoPlugin.mjs` actualizará automáticamente `canonical`, `og:url`, `og:image`, `twitter:image`, `sitemap.xml`, `robots.txt`, `llms.txt`, `security.txt` y `JSON-LD` sin tocar código.
