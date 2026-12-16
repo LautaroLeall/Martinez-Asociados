@@ -1,5 +1,5 @@
 // ContactForm.jsx — Formulario inteligente adaptativo por área, máscara (381) y vista previa WhatsApp
-import { Check, Copy, Mail, Phone, RotateCcw, Send } from 'lucide-react';
+import { Check, Copy, Mail, Phone, RotateCcw } from 'lucide-react';
 import {
   CONSULTATION_MODALITIES,
   CONSULTATION_URGENCIES,
@@ -11,6 +11,7 @@ import { useContactForm } from '@/hooks/useContactForm';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { ContactTopicPicker } from './ContactTopicPicker';
 
 export function ContactForm({
@@ -314,7 +315,7 @@ export function ContactForm({
                 variant="primary"
                 className="flex-1"
               >
-                <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>Enviar ahora por WhatsApp</span>
               </Button>
               <Button variant="ghost" onClick={handleReset}>
@@ -325,7 +326,7 @@ export function ContactForm({
           </div>
         ) : (
           <Button type="submit" variant="primary" size="lg" fullWidth>
-            <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <WhatsAppIcon className="w-[18px] h-[18px] shrink-0" />
             <span>Preparar y enviar consulta por WhatsApp</span>
           </Button>
         )}
