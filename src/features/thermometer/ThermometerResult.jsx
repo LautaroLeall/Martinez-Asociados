@@ -7,10 +7,10 @@ import {
   CheckCircle2,
   Copy,
   RotateCcw,
-  Send,
   UserCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { EASE_EXECUTIVE } from '@/lib/motion';
 
 export function ThermometerResult({
@@ -178,7 +178,7 @@ export function ThermometerResult({
             variant="primary"
             size="md"
           >
-            <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <WhatsAppIcon className="w-4 h-4 shrink-0" />
             <span>Enviar por WhatsApp</span>
           </Button>
         </div>
