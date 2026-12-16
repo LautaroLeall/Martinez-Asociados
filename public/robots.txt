@@ -1,8 +1,12 @@
 # Martínez & Asociados — robots.txt generado automáticamente
 User-agent: *
 Allow: /
+Allow: /og-banner.png
+Allow: /icon-512.png
+Allow: /apple-touch-icon.png
+Allow: /favicon.ico
 Allow: /llms.txt
 Allow: /manifest.json
 Allow: /.well-known/security.txt
 
-Sitemap: https://martinezyasociados.com.ar/sitemap.xml
+Sitemap: https://martinez-asociadoss.vercel.app/sitemap.xml

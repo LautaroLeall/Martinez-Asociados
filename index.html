@@ -3,9 +3,17 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- Iconos: Navegadores, iOS Home Screen, Android PWA y Google SERP -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="image_src" href="https://martinez-asociadoss.vercel.app/og-banner.png" />
 
   <!-- Meta Principales -->
   <title>Martínez &amp; Asociados — Asesores Contables | San Miguel de Tucumán</title>
@@ -16,14 +24,20 @@
     content="estudio contable en Tucumán, estudio contable San Miguel de Tucumán, asesores contables Tucumán, contadores públicos Tucumán, Martínez &amp; Asociados, impuestos ARCA AFIP Tucumán, Ingresos Brutos DGR Tucumán, Tributo Económico Municipal TEM Tucumán, estados contables certificados CGCET, auditoría PyME, reclutamiento de personal Tucumán" />
   <meta name="author" content="Martínez &amp; Asociados — Asesores Contables" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <meta name="theme-color" content="#0D5257" />
   <meta name="application-name" content="Martínez &amp; Asociados" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Martínez &amp; Asociados" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
   <!-- Canonical & Alternates -->
-  <link rel="canonical" href="https://martinezyasociados.com.ar/" />
-  <link rel="alternate" hreflang="es-AR" href="https://martinezyasociados.com.ar/" />
-  <link rel="alternate" hreflang="es" href="https://martinezyasociados.com.ar/" />
-  <link rel="alternate" hreflang="x-default" href="https://martinezyasociados.com.ar/" />
+  <link rel="canonical" href="https://martinez-asociadoss.vercel.app/" />
+  <link rel="alternate" hreflang="es-AR" href="https://martinez-asociadoss.vercel.app/" />
+  <link rel="alternate" hreflang="es" href="https://martinez-asociadoss.vercel.app/" />
+  <link rel="alternate" hreflang="x-default" href="https://martinez-asociadoss.vercel.app/" />
 
   <!-- Geo-SEO Local (San Luis 309, San Miguel de Tucumán) -->
   <meta name="geo.region" content="AR-T" />
@@ -31,29 +45,45 @@
   <meta name="geo.position" content="-26.8322;-65.2072" />
   <meta name="ICBM" content="-26.8322, -65.2072" />
 
-  <!-- Open Graph -->
+  <!-- Open Graph / WhatsApp / iMessage / LinkedIn / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
   <meta property="og:site_name" content="Martínez &amp; Asociados — Asesores Contables" />
+  <meta property="og:url" content="https://martinez-asociadoss.vercel.app/" />
   <meta property="og:title" content="Martínez &amp; Asociados — Asesores Contables | Tucumán" />
   <meta property="og:description"
-    content="Contabilidad estratégica, planificación impositiva, auditoría, procesos y selección de personal para comercios y PyMEs en San Miguel de Tucumán. Hacé el Termómetro PyME en 1 minuto." />
+    content="Contabilidad estratégica, planificación impositiva (ARCA, DGR Tucumán, TEM), balances CGCET, auditoría, procesos y selección de personal en San Luis 309, Tucumán." />
+  <meta property="og:image" content="https://martinez-asociadoss.vercel.app/og-banner.png" />
+  <meta property="og:image:secure_url" content="https://martinez-asociadoss.vercel.app/og-banner.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt"
+    content="Martínez &amp; Asociados — Estudio Contable, Impositivo y de Gestión PyME en San Luis 309, San Miguel de Tucumán" />
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:domain" content="martinez-asociadoss.vercel.app" />
+  <meta name="twitter:url" content="https://martinez-asociadoss.vercel.app/" />
   <meta name="twitter:title" content="Martínez &amp; Asociados — Asesores Contables | Tucumán" />
   <meta name="twitter:description"
-    content="Impuestos, balances certificados, auditoría, diseño de procesos y RR.HH. en San Luis 309, San Miguel de Tucumán." />
+    content="Impuestos (ARCA, DGR, TEM), balances certificados CGCET, auditoría, procesos PyME y RR.HH. en San Luis 309, San Miguel de Tucumán." />
+  <meta name="twitter:image" content="https://martinez-asociadoss.vercel.app/og-banner.png" />
+  <meta name="twitter:image:alt"
+    content="Martínez &amp; Asociados — Estudio Contable, Impositivo y de Gestión PyME en San Luis 309, San Miguel de Tucumán" />
 
-  <!-- Datos Estructurados Schema.org JSON-LD -->
+  <!-- Datos Estructurados Schema.org JSON-LD (sincronizado automáticamente en build) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "AccountingService",
-        "@id": "#organization",
+        "@id": "https://martinez-asociadoss.vercel.app/#organization",
         "name": "Martínez & Asociados — Asesores Contables",
+        "url": "https://martinez-asociadoss.vercel.app/",
+        "logo": "https://martinez-asociadoss.vercel.app/icon-512.png",
+        "image": "https://martinez-asociadoss.vercel.app/og-banner.png",
         "description": "Estudio contable, impositivo, de auditoría, procesos y recursos humanos en San Miguel de Tucumán para emprendedores, comercios, PyMEs y empresas.",
         "telephone": "+5493815865561",
         "address": {
@@ -64,14 +94,15 @@
           "postalCode": "T4000",
           "addressCountry": "AR"
         },
-        "areaServed": [
-          { "@type": "City", "name": "San Miguel de Tucumán" },
-          { "@type": "AdministrativeArea", "name": "Tucumán" },
-          { "@type": "Country", "name": "Argentina" }
-        ],
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": -26.8322,
+          "longitude": -65.2072
+        },
         "openingHours": "Mo-Fr 08:30-13:00, Mo-Fr 16:30-20:00",
         "sameAs": [
-          "https://instagram.com/asesores_martinezyasociados"
+          "https://instagram.com/asesores_martinezyasociados",
+          "https://wa.me/5493815865561"
         ]
       }
     ]
@@ -79,6 +110,8 @@
   </script>
 
   <!-- Carga no bloqueante CSP-strict de Google Fonts (sin handlers inline) -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style"

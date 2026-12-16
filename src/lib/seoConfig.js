@@ -11,17 +11,41 @@ const rawEnvUrl =
       ? process.env?.VITE_APP_URL
       : '';
 
+export const DEFAULT_SITE_URL = 'https://martinez-asociadoss.vercel.app';
+
 export const SITE_URL = (
-  rawEnvUrl && /^https:\/\/(?!localhost\b)/i.test(rawEnvUrl)
-    ? rawEnvUrl
-    : 'https://martinezyasociados.com.ar'
+  rawEnvUrl && /^https:\/\/(?!localhost\b)/i.test(rawEnvUrl) ? rawEnvUrl : DEFAULT_SITE_URL
 ).replace(/\/+$/, '');
+
+export const SITE_HOSTNAME = SITE_URL.replace(/^https?:\/\//i, '').split('/')[0];
+
+export const SEO_IMAGES = {
+  ogBanner: '/og-banner.png',
+  ogWidth: 1200,
+  ogHeight: 630,
+  ogType: 'image/png',
+  ogAlt:
+    'Martínez & Asociados — Estudio Contable, Impositivo y de Gestión PyME en San Luis 309, San Miguel de Tucumán',
+  appleTouchIcon: '/apple-touch-icon.png',
+  faviconIco: '/favicon.ico',
+  faviconSvg: '/favicon.svg',
+  favicon32: '/favicon-32x32.png',
+  favicon16: '/favicon-16x16.png',
+  icon192: '/icon-192.png',
+  icon512: '/icon-512.png',
+  iconMaskable512: '/icon-maskable-512.png',
+};
 
 export const SEO_META = {
   title: 'Martínez & Asociados — Asesores Contables | San Miguel de Tucumán',
   shortTitle: 'Martínez & Asociados — Asesores Contables',
+  ogTitle: 'Martínez & Asociados — Asesores Contables | Tucumán',
   description:
     'Estudio contable e impositivo en San Luis 309, San Miguel de Tucumán. Impuestos (ARCA/AFIP, DGR Tucumán, TEM), balances CGCET, auditoría, procesos y RR.HH. para PyMEs.',
+  ogDescription:
+    'Contabilidad estratégica, planificación impositiva (ARCA, DGR Tucumán, TEM), balances CGCET, auditoría, procesos y selección de personal en San Luis 309, Tucumán.',
+  twitterDescription:
+    'Impuestos (ARCA, DGR, TEM), balances certificados CGCET, auditoría, procesos PyME y RR.HH. en San Luis 309, San Miguel de Tucumán.',
   keywords: [
     'estudio contable en Tucumán',
     'estudio contable San Miguel de Tucumán',
@@ -74,9 +98,23 @@ export function buildStructuredData(baseUrl = SITE_URL) {
           'Estudio Contable Martínez y Asociados Tucumán',
         ],
         url: `${cleanBase}/`,
-        image: `${cleanBase}/favicon.svg`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${cleanBase}${SEO_IMAGES.icon512}`,
+          width: 512,
+          height: 512,
+        },
+        image: {
+          '@type': 'ImageObject',
+          url: `${cleanBase}${SEO_IMAGES.ogBanner}`,
+          width: SEO_IMAGES.ogWidth,
+          height: SEO_IMAGES.ogHeight,
+          caption: SEO_IMAGES.ogAlt,
+        },
         description: SEO_META.description,
         telephone: `+${STUDIO_INFO.whatsappNumber}`,
+        priceRange: '$$',
+        hasMap: STUDIO_INFO.mapsUrl,
         address: {
           '@type': 'PostalAddress',
           streetAddress: STUDIO_INFO.streetAddress,
@@ -90,6 +128,15 @@ export function buildStructuredData(baseUrl = SITE_URL) {
           latitude: STUDIO_INFO.coordinates.lat,
           longitude: STUDIO_INFO.coordinates.lng,
         },
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: `+${STUDIO_INFO.whatsappNumber}`,
+            contactType: 'customer service',
+            areaServed: 'AR',
+            availableLanguage: ['Spanish'],
+          },
+        ],
         areaServed: [
           { '@type': 'City', name: 'San Miguel de Tucumán' },
           { '@type': 'City', name: 'Yerba Buena' },
@@ -113,7 +160,7 @@ export function buildStructuredData(baseUrl = SITE_URL) {
             closes: '20:00',
           },
         ],
-        sameAs: [STUDIO_INFO.instagramUrl],
+        sameAs: [STUDIO_INFO.instagramUrl, `https://wa.me/${STUDIO_INFO.whatsappNumber}`],
         employee: TEAM_MEMBERS.map((member) => ({
           '@type': 'Person',
           name: member.name,
@@ -163,6 +210,10 @@ export function buildRobotsTxt(baseUrl = SITE_URL) {
     '# Martínez & Asociados — robots.txt generado automáticamente',
     'User-agent: *',
     'Allow: /',
+    'Allow: /og-banner.png',
+    'Allow: /icon-512.png',
+    'Allow: /apple-touch-icon.png',
+    'Allow: /favicon.ico',
     'Allow: /llms.txt',
     'Allow: /manifest.json',
     'Allow: /.well-known/security.txt',
@@ -172,6 +223,15 @@ export function buildRobotsTxt(baseUrl = SITE_URL) {
   ].join('\n');
 }
 
+function escapeXml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export function buildSitemapXml(
   baseUrl = SITE_URL,
   lastmod = new Date().toISOString().slice(0, 10)
@@ -179,15 +239,24 @@ export function buildSitemapXml(
   const cleanBase = String(baseUrl || SITE_URL).replace(/\/+$/, '');
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    '<urlset',
+    '  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+    '  xmlns:xhtml="http://www.w3.org/1999/xhtml"',
+    '  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+    '>',
     '  <url>',
     `    <loc>${cleanBase}/</loc>`,
     `    <lastmod>${lastmod}</lastmod>`,
-    '    <changefreq>monthly</changefreq>',
+    '    <changefreq>weekly</changefreq>',
     '    <priority>1.0</priority>',
     `    <xhtml:link rel="alternate" hreflang="es-AR" href="${cleanBase}/" />`,
     `    <xhtml:link rel="alternate" hreflang="es" href="${cleanBase}/" />`,
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${cleanBase}/" />`,
+    '    <image:image>',
+    `      <image:loc>${cleanBase}${SEO_IMAGES.ogBanner}</image:loc>`,
+    `      <image:title>${escapeXml(STUDIO_INFO.name)}</image:title>`,
+    `      <image:caption>${escapeXml(SEO_IMAGES.ogAlt)}</image:caption>`,
+    '    </image:image>',
     '  </url>',
     '</urlset>',
     '',
@@ -202,12 +271,33 @@ export function buildManifestJson() {
       description: SEO_META.description,
       lang: SEO_META.language,
       start_url: '/',
+      scope: '/',
       display: 'standalone',
+      orientation: 'portrait-primary',
       background_color: SEO_META.backgroundColor,
       theme_color: SEO_META.themeColor,
+      categories: ['business', 'finance'],
       icons: [
         {
-          src: '/favicon.svg',
+          src: SEO_IMAGES.icon192,
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: SEO_IMAGES.icon512,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: SEO_IMAGES.iconMaskable512,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+        {
+          src: SEO_IMAGES.faviconSvg,
           sizes: 'any',
           type: 'image/svg+xml',
         },

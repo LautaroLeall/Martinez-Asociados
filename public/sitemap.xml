@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
-    <loc>https://martinezyasociados.com.ar/</loc>
-    <lastmod>2026-12-15</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://martinez-asociadoss.vercel.app/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="es-AR" href="https://martinezyasociados.com.ar/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://martinezyasociados.com.ar/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://martinezyasociados.com.ar/" />
+    <xhtml:link rel="alternate" hreflang="es-AR" href="https://martinez-asociadoss.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://martinez-asociadoss.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://martinez-asociadoss.vercel.app/" />
+    <image:image>
+      <image:loc>https://martinez-asociadoss.vercel.app/og-banner.png</image:loc>
+      <image:title>Martínez &amp; Asociados — Asesores Contables</image:title>
+      <image:caption>Martínez &amp; Asociados — Estudio Contable, Impositivo y de Gestión PyME en San Luis 309, San Miguel de Tucumán</image:caption>
+    </image:image>
   </url>
 </urlset>
