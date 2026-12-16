@@ -4,10 +4,34 @@
   "description": "Estudio contable e impositivo en San Luis 309, San Miguel de Tucumán. Impuestos (ARCA/AFIP, DGR Tucumán, TEM), balances CGCET, auditoría, procesos y RR.HH. para PyMEs.",
   "lang": "es-AR",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#F6F8F7",
   "theme_color": "#0D5257",
+  "categories": [
+    "business",
+    "finance"
+  ],
   "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
     {
       "src": "/favicon.svg",
       "sizes": "any",
