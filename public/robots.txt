@@ -1,0 +1,8 @@
+# Martínez & Asociados — robots.txt generado automáticamente
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /manifest.json
+Allow: /.well-known/security.txt
+
+Sitemap: https://martinezyasociados.com.ar/sitemap.xml
