@@ -15,7 +15,7 @@ export const TEAM_MEMBERS = [
     focus: 'Especialista en área impositiva, planificación tributaria y auditoría.',
     specialty: 'Impuestos y Auditoría',
     area: 'contable',
-    targetServiceArea: 'Impuestos',
+    targetServiceArea: 'Responsables Inscriptos / Empresas',
     plainBio:
       'Lidera el área impositiva y de auditoría del estudio. Acompaña a dueños de comercios, profesionales y sociedades para pagar lo justo dentro de la ley y prevenir intimaciones.',
     helpsWith: [
@@ -36,7 +36,7 @@ export const TEAM_MEMBERS = [
     focus: 'Especialista en RR.HH., reclutamiento de personal y diseño de procesos.',
     specialty: 'RR.HH. y Procesos',
     area: 'admin',
-    targetServiceArea: 'Reclutamiento RR.HH.',
+    targetServiceArea: 'Procesos y RR.HH.',
     plainBio:
       'Dirige el área de gestión empresarial, diseño de circuitos y selección de personal. Ayuda a los dueños a formar equipos confiables y ordenar las tareas diarias para crecer sin agotarse.',
     helpsWith: [
@@ -57,7 +57,7 @@ export const TEAM_MEMBERS = [
     focus: 'Asesoramiento contable e impositivo integral para PyMEs y comercios.',
     specialty: 'Contable e Impositivo',
     area: 'contable',
-    targetServiceArea: 'Balances/Auditoría',
+    targetServiceArea: 'Balances y Auditoría',
     plainBio:
       'Acompaña de cerca el día a día contable y fiscal de comercios y empresas en Tucumán, asegurando orden en los números, control de saldos y cumplimiento continuo.',
     helpsWith: [
@@ -78,7 +78,7 @@ export const TEAM_MEMBERS = [
     focus: 'Gestión contable continua y liquidación tributaria mensual.',
     specialty: 'Gestión Tributaria',
     area: 'contable',
-    targetServiceArea: 'Impuestos',
+    targetServiceArea: 'Responsables Inscriptos / Empresas',
     plainBio:
       'Se encarga del seguimiento mensual de liquidaciones impositivas y del control prolijo de comprobantes para que cada vencimiento llegue resuelto con tiempo.',
     helpsWith: [
@@ -99,7 +99,7 @@ export const TEAM_MEMBERS = [
     focus: 'Contabilidad, confección de balances y asesoramiento integral.',
     specialty: 'Contabilidad y Balances',
     area: 'contable',
-    targetServiceArea: 'Balances/Auditoría',
+    targetServiceArea: 'Balances y Auditoría',
     plainBio:
       'Especializada en contabilidad formal, confección de Estados Contables certificados y traducción de balances a explicaciones claras para dueños y socios.',
     helpsWith: [
@@ -120,7 +120,7 @@ export const TEAM_MEMBERS = [
     focus: 'Análisis y obtención de datos para toma de decisiones comerciales.',
     specialty: 'Análisis de Datos',
     area: 'admin',
-    targetServiceArea: 'Asesoramiento PyME',
+    targetServiceArea: 'Procesos y RR.HH.',
     plainBio:
       'Transforma planillas sueltas y datos dispersos en tableros claros para que cada dueño vea rápidamente cómo evolucionan sus ventas, gastos y cobranzas.',
     helpsWith: [
@@ -141,7 +141,7 @@ export const TEAM_MEMBERS = [
     focus: 'Atención cercana a clientes y seguimiento operativo cotidiano.',
     specialty: 'Soporte Operativo',
     area: 'admin',
-    targetServiceArea: 'Asesoramiento PyME',
+    targetServiceArea: 'Procesos y RR.HH.',
     plainBio:
       'Es el nexo ágil entre cada cliente y el equipo profesional del estudio. Coordina documentación, recordatorios, turnos y consultas rápidas para que siempre tengas respuesta.',
     helpsWith: [
