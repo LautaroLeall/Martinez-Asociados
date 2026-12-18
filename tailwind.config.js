@@ -1,39 +1,42 @@
-// tailwind.config.js — Design System institucional de Martínez & Asociados (regla 60-30-10)
+// tailwind.config.js — Design System oficial de Martínez & Asoc. (Manual de Marca + WCAG AA/AAA)
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        // Marca principal (30%)
-        primary: '#0D5257',
-        'primary-hover': '#083B3F',
-        'primary-light': '#E6F0F1',
+        // Marca principal (Petróleo Oscuro del manual — AAA sobre blanco y crema)
+        primary: '#08565E',
+        'primary-hover': '#06444B',
+        'primary-light': '#E5EFF1',
         'on-primary': '#FFFFFF',
-        'on-primary-light': '#0D5257',
-        secondary: '#5B9296',
-        'on-secondary': '#002022',
+        'on-primary-light': '#08565E',
 
-        // Acento de conversión (10% — uso selectivo)
-        'accent-gold': '#C59B47',
-        'accent-gold-hover': '#B08635',
-        'on-accent-gold': '#162224',
+        // Secundario gráfico / bordes / íconos (Azul Grisáceo del manual)
+        secondary: '#7794A2',
+        'on-secondary': '#05282C',
 
-        // Superficies y fondos neutros (60%)
-        'surface-canvas': '#F6F8F7',
+        // Acento oficial del manual (Verde Salvia — siempre con texto oscuro o sobre fondo #053D43)
+        accent: '#81BD96',
+        'accent-hover': '#6DA982',
+        'on-accent': '#08383D',
+        'accent-bg': '#EAF5EE',
+
+        // Superficies y fondos neutros (Crema cálido del manual + tarjetas blancas)
+        'surface-canvas': '#F4F3EB',
         surface: '#FFFFFF',
-        'surface-alt': '#EEF2F1',
-        'dark-section': '#073539',
-        'on-dark-section': '#F8FAFA',
+        'surface-alt': '#EAE8DC',
+        'dark-section': '#053D43',
+        'on-dark-section': '#F4F3EB',
 
-        // Tipografía de alto contraste (AA/AAA)
+        // Tipografía de alto contraste (AA/AAA sobre #F4F3EB y #FFFFFF)
         'text-primary': '#162224',
-        'text-secondary': '#4D5E61',
-        'text-muted': '#576061',
+        'text-secondary': '#435558',
+        'text-muted': '#526468',
 
         // Bordes y divisores
-        'border-subtle': '#DCE3E4',
-        'border-focus': '#0D5257',
+        'border-subtle': '#D7DDD9',
+        'border-focus': '#08565E',
 
         // Estados semánticos
         success: '#15803D',
@@ -51,7 +54,7 @@ export default {
       fontFamily: {
         serif: ['"Lora"', 'Georgia', 'Cambria', 'serif'],
         sans: [
-          '"Plus Jakarta Sans"',
+          '"Montserrat"',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
@@ -64,11 +67,11 @@ export default {
         panel: '16px',
       },
       boxShadow: {
-        cta: '0 4px 14px rgba(13, 82, 87, 0.20)',
-        'cta-hover': '0 8px 20px rgba(13, 82, 87, 0.26)',
-        'card-hover': '0 12px 28px -8px rgba(13, 82, 87, 0.14)',
-        drawer: '-16px 0 40px rgba(7, 53, 57, 0.18)',
-        navbar: '0 4px 18px rgba(13, 82, 87, 0.08)',
+        cta: '0 4px 14px rgba(8, 86, 94, 0.20)',
+        'cta-hover': '0 8px 20px rgba(8, 86, 94, 0.26)',
+        'card-hover': '0 12px 28px -8px rgba(8, 86, 94, 0.14)',
+        drawer: '-16px 0 40px rgba(5, 61, 67, 0.20)',
+        navbar: '0 4px 18px rgba(8, 86, 94, 0.08)',
       },
       transitionTimingFunction: {
         executive: 'cubic-bezier(0.22, 1, 0.36, 1)',

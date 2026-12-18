@@ -7,7 +7,7 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import './styles/index.css';
 
 const GOOGLE_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap';
 
 // Carga asíncrona sin handlers inline para respetar Content-Security-Policy estricta
 if (typeof document !== 'undefined') {
