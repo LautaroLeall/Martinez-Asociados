@@ -19,7 +19,7 @@ export function TeamSection({ onConsultMember }) {
   return (
     <section
       id="equipo"
-      className="scroll-mt-16 py-12 md:py-16 bg-surface-canvas/85 border-b border-border-subtle"
+      className="scroll-mt-16 py-12 md:py-16 bg-transparent border-b border-border-subtle"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
@@ -29,11 +29,11 @@ export function TeamSection({ onConsultMember }) {
             description="Profesionales reales que te atienden por su nombre en San Luis 309 o por videollamada. Tocá cualquier perfil para ver en qué te puede ayudar."
           />
 
-          {/* Filtro por área con indicador deslizante layoutId */}
+          {/* Filtro simétrico: columna ordenada en móvil 360px y fila compacta en sm+ */}
           <div
             role="group"
             aria-label="Filtrar equipo por área"
-            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-surface-alt border border-border-subtle self-start lg:self-auto"
+            className="grid grid-cols-1 sm:inline-flex items-stretch sm:items-center gap-1 p-1 rounded-xl bg-surface-alt border border-border-subtle w-full sm:w-auto self-start lg:self-auto"
           >
             {TEAM_FILTERS.map((option) => {
               const active = filter === option.id;
@@ -43,7 +43,7 @@ export function TeamSection({ onConsultMember }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(option.id)}
-                  className={`relative px-3.5 py-2 min-h-[38px] rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 ${active ? 'text-on-primary' : 'text-text-secondary hover:text-text-primary'
+                  className={`relative px-3.5 py-2 min-h-[40px] sm:min-h-[38px] rounded-lg text-[13px] font-semibold text-center whitespace-nowrap transition-colors duration-150 ${active ? 'text-on-primary' : 'text-text-secondary hover:text-text-primary'
                     }`}
                 >
                   {active && (
@@ -92,7 +92,7 @@ export function TeamSection({ onConsultMember }) {
                 </p>
 
                 <div className="mt-4 pt-3 w-full border-t border-border-subtle flex flex-col items-center gap-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.07em] text-secondary">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.07em] text-text-secondary">
                     {member.specialty}
                   </span>
                   <button
