@@ -2,7 +2,7 @@
 import { STUDIO_INFO } from '../data/studioConfig.js';
 import { SERVICE_MODULES } from '../data/servicesData.js';
 import { TEAM_MEMBERS } from '../data/teamData.js';
-import { FAQ_ITEMS } from '../data/resourcesData.js';
+import { FAQ_ITEMS } from '../data/faqData.js';
 
 const rawEnvUrl =
   typeof import.meta !== 'undefined' && import.meta.env
@@ -50,8 +50,10 @@ export const SEO_META = {
     'estudio contable en Tucumán',
     'estudio contable San Miguel de Tucumán',
     'asesores contables Tucumán',
+    'asesores de negocio Tucumán',
     'contadores públicos Tucumán',
     'Martínez & Asociados',
+    'Martínez & Asoc.',
     'Martínez y Asociados Tucumán',
     'contador para PyMEs Tucumán',
     'impuestos ARCA AFIP Tucumán',
@@ -70,8 +72,8 @@ export const SEO_META = {
   ],
   locale: 'es_AR',
   language: 'es-AR',
-  themeColor: '#0D5257',
-  backgroundColor: '#F6F8F7',
+  themeColor: '#08565E',
+  backgroundColor: '#F4F3EB',
   robots: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
 };
 
@@ -94,6 +96,7 @@ export function buildStructuredData(baseUrl = SITE_URL) {
         name: STUDIO_INFO.name,
         alternateName: [
           'Martínez & Asociados',
+          'Martínez & Asoc. — Asesores de Negocio',
           'Martínez y Asociados Asesores Contables',
           'Estudio Contable Martínez y Asociados Tucumán',
         ],
