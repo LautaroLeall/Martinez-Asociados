@@ -1,7 +1,5 @@
-// thermometerLogic.js — Motor puro de ramificación condicional, validación y diagnóstico PyME
+// thermometerLogic.js — Motor puro de ramificación condicional enfocado en puntos débiles PyME (sin doble carga)
 import { DIAGNOSTIC_STEPS, MATURITY_LEVELS } from '../data/thermometerData.js';
-import { buildWhatsAppUrl } from './contact.js';
-import { validateName, validatePhone } from './validators.js';
 
 /**
  * Devuelve la lista dinámica de pasos activos según las respuestas acumuladas.
@@ -23,11 +21,11 @@ export function getActiveBranchLabels(answers = {}) {
 }
 
 /**
- * Valida un paso específico (single, multi o profile) con mensajes claros en español rioplatense.
+ * Valida un paso específico (single o multi) con mensajes claros en español rioplatense.
  */
-export function validateDiagnosticStep(step, answers = {}, profile = {}) {
+export function validateDiagnosticStep(step, answers = {}) {
   if (!step) {
-    return { valid: false, error: 'Paso de diagnóstico inválido.', fieldErrors: {} };
+    return { valid: false, error: 'Paso de diagnóstico inválido.' };
   }
 
   if (step.kind === 'single') {
@@ -36,7 +34,6 @@ export function validateDiagnosticStep(step, answers = {}, profile = {}) {
     return {
       valid,
       error: valid ? null : 'Elegí una opción para continuar con tu diagnóstico.',
-      fieldErrors: {},
     };
   }
 
@@ -46,36 +43,21 @@ export function validateDiagnosticStep(step, answers = {}, profile = {}) {
     return {
       valid,
       error: valid ? null : 'Seleccioná al menos una situación que aplique a tu negocio.',
-      fieldErrors: {},
     };
   }
 
-  if (step.kind === 'profile') {
-    const nameCheck = validateName(profile.name);
-    const phoneCheck = validatePhone(profile.phone, { required: true });
-    const valid = nameCheck.valid && phoneCheck.valid;
-    return {
-      valid,
-      error: valid ? null : 'Revisá los campos resaltados antes de emitir tu diagnóstico.',
-      fieldErrors: {
-        name: nameCheck.error,
-        phone: phoneCheck.error,
-      },
-    };
-  }
-
-  return { valid: true, error: null, fieldErrors: {} };
+  return { valid: true, error: null };
 }
 
 /**
  * Verifica que todos los pasos activos del flujo estén completos y válidos.
  */
-export function validateDiagnosticSubmission(answers = {}, profile = {}) {
+export function validateDiagnosticSubmission(answers = {}) {
   const activeSteps = getActiveDiagnosticSteps(answers);
   const missingSteps = [];
 
   for (const step of activeSteps) {
-    const check = validateDiagnosticStep(step, answers, profile);
+    const check = validateDiagnosticStep(step, answers);
     if (!check.valid) {
       missingSteps.push({ stepId: step.id, pillar: step.pillar, error: check.error });
     }
@@ -97,15 +79,18 @@ function resolveMaturity(totalScore) {
 function resolveRouting(answers) {
   const focusArea = answers.focus?.recommendedArea;
   const teamChoice = answers.team_detail?.id;
+  const isMono = answers.stage?.id === 'monotributo';
 
-  let suggestedArea = focusArea || 'Impuestos';
+  let suggestedArea = focusArea || (isMono ? 'Monotributistas / Impuestos' : 'Responsables Inscriptos / Empresas');
+
+  if (focusArea === 'Monotributistas / Impuestos' && !isMono) {
+    suggestedArea = 'Responsables Inscriptos / Empresas';
+  }
   if (teamChoice === 'auditoria_interna') {
-    suggestedArea = 'Balances/Auditoría';
-  } else if (answers.fiscal?.id === 'reactivo' && !focusArea) {
-    suggestedArea = 'Impuestos';
+    suggestedArea = 'Balances y Auditoría';
   }
 
-  if (suggestedArea === 'Reclutamiento RR.HH.' || suggestedArea === 'Asesoramiento PyME') {
+  if (suggestedArea === 'Procesos y RR.HH.') {
     return {
       suggestedArea,
       suggestedLead: 'Lic. Sebastián Martínez',
@@ -113,10 +98,18 @@ function resolveRouting(answers) {
     };
   }
 
+  if (suggestedArea === 'Balances y Auditoría') {
+    return {
+      suggestedArea,
+      suggestedLead: 'CPN Hebe Guerrero · CPN Gustavo Recupero',
+      supportTeam: 'CPN Nicolás Martínez',
+    };
+  }
+
   return {
     suggestedArea,
     suggestedLead: 'CPN Nicolás Martínez',
-    supportTeam: 'CPN Hebe Guerrero · CPN Gustavo Recupero · CPN María Lucía Dibi',
+    supportTeam: 'CPN María Lucía Dibi · CPN Gustavo Recupero',
   };
 }
 
@@ -136,7 +129,7 @@ function collectCriticalFindings(answers) {
 
   if (findings.length === 0) {
     findings.push(
-      'Base operativa ordenada: oportunidad de pasar a planificación preventiva anual y tableros ejecutivos.'
+      'Base operativa ordenada, con oportunidad de blindar rentabilidad mediante planificación tributaria anual y tableros ejecutivos.'
     );
   }
 
@@ -149,7 +142,6 @@ function buildActionPlan(answers) {
     if (text && !steps.includes(text)) steps.push(text);
   };
 
-  // Priorizar lo inmediato: fricción fiscal o detalle fiscal primero
   if (Array.isArray(answers.fiscal_detail) && answers.fiscal_detail.length > 0) {
     pushUnique(answers.fiscal_detail[0].actionStep);
   }
@@ -160,9 +152,9 @@ function buildActionPlan(answers) {
   pushUnique(answers.stage?.actionStep);
 
   const phases = [
-    'Semana 1 · Orden inmediato',
-    'Mes 1 · Implementación',
-    'Trimestre 1 · Consolidación',
+    'Semana 1 · Frenar riesgos inmediatos',
+    'Mes 1 · Orden fiscal y contable',
+    'Trimestre 1 · Control y escalabilidad',
   ];
 
   return phases.map((phase, idx) => ({
@@ -173,12 +165,11 @@ function buildActionPlan(answers) {
   }));
 }
 
-export function calculateDiagnosticResult(answers = {}, profile = {}) {
+export function calculateDiagnosticResult(answers = {}) {
   const activeSteps = getActiveDiagnosticSteps(answers);
-  const nonProfileSteps = activeSteps.filter((step) => step.kind !== 'profile');
 
-  for (const step of nonProfileSteps) {
-    const check = validateDiagnosticStep(step, answers, profile);
+  for (const step of activeSteps) {
+    const check = validateDiagnosticStep(step, answers);
     if (!check.valid) {
       throw new Error(`Falta completar el paso "${step.pillar}" para emitir el diagnóstico.`);
     }
@@ -201,7 +192,7 @@ export function calculateDiagnosticResult(answers = {}, profile = {}) {
   const actionPlan = buildActionPlan(answers);
   const activeBranches = getActiveBranchLabels(answers);
 
-  const pillars = nonProfileSteps.map((step) => {
+  const pillars = activeSteps.map((step) => {
     const val = answers[step.id];
     const summaryText = Array.isArray(val)
       ? val.map((item) => item.title).join(', ')
@@ -214,32 +205,9 @@ export function calculateDiagnosticResult(answers = {}, profile = {}) {
     };
   });
 
-  const cleanName = String(profile.name ?? '').trim();
-  const cleanBusiness = String(profile.businessName ?? '').trim();
-  const cleanPhone = String(profile.phone ?? '').trim();
-  const cleanNotes = String(profile.extraNotes ?? '').trim();
-
-  const headerLine = cleanName
-    ? `Hola Martínez & Asociados, soy ${cleanName}${cleanBusiness ? ` (${cleanBusiness})` : ''}.`
-    : 'Hola Martínez & Asociados.';
-
-  const detailsParts = [
-    `${headerLine} Completé el Diagnóstico PyME (${totalScore}/100 — ${maturity.label}).`,
-    `Escala: ${answers.stage.answerText}.`,
-    `Fiscal: ${answers.fiscal.answerText}${Array.isArray(answers.fiscal_detail) && answers.fiscal_detail.length > 0
-      ? ` (${answers.fiscal_detail.map((d) => d.answerText).join('; ')})`
-      : ''
-    }.`,
-    `Contable: ${answers.accounting.answerText}.`,
-    `Prioridad: ${answers.focus.answerText}.`,
-    answers.team_detail ? `Equipo/Procesos: ${answers.team_detail.answerText}.` : '',
-    answers.balances_detail ? `Objetivo contable: ${answers.balances_detail.answerText}.` : '',
-    cleanPhone ? `WhatsApp: ${cleanPhone}.` : '',
-    cleanNotes ? `Nota: ${cleanNotes}.` : '',
-    `Derivación sugerida: ${routing.suggestedLead} (${routing.suggestedArea}).`,
-  ].filter(Boolean);
-
-  const whatsappMessage = detailsParts.join(' ');
+  const weakPointsBrief = criticalFindings.slice(0, 2).join(' | ');
+  const contactContextSummary = `${maturity.label} (${totalScore}/100) · Puntos débiles: ${weakPointsBrief}`;
+  const prefillReason = `Diagnóstico PyME (${maturity.label}, ${totalScore}/100). Prioridad: ${answers.focus.answerText}. Puntos débiles detectados: ${weakPointsBrief}`;
 
   return {
     totalScore,
@@ -252,15 +220,7 @@ export function calculateDiagnosticResult(answers = {}, profile = {}) {
     suggestedArea: routing.suggestedArea,
     suggestedLead: routing.suggestedLead,
     supportTeam: routing.supportTeam,
-    profile: {
-      name: cleanName,
-      businessName: cleanBusiness,
-      phone: cleanPhone,
-      extraNotes: cleanNotes,
-    },
-    contactContextSummary: `${maturity.label} (${totalScore}/100) · ${answers.focus.answerText}${activeBranches.length > 0 ? ` · ${activeBranches.join(' + ')}` : ''
-      }`,
-    whatsappMessage,
-    whatsappUrl: buildWhatsAppUrl(whatsappMessage),
+    contactContextSummary,
+    prefillReason,
   };
 }

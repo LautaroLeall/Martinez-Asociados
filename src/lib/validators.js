@@ -1,11 +1,18 @@
-// validators.js — Validación pura de formularios, máscara (381) y filtros de dominio
+// validators.js — Validación pura estricta de formularios, máscara (381), pago ($20.000) y filtros
+import { CONSULTATION_CHANNELS, SERVICE_AREAS } from '../data/studioConfig.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const LETTER_REGEX = /[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]/;
+const PERSON_PART_REGEX = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ' -]+$/;
 const REPEATED_DIGITS_REGEX = /^(\d)\1{7,}$/;
+const RECEIPT_REGEX = /^[a-zA-Z0-9#./_-]{4,40}$/;
+
+const VALID_CHANNEL_VALUES = new Set(CONSULTATION_CHANNELS.map((c) => c.value));
+
+export const MAX_CONTACT_NOTES_LENGTH = 600;
 
 /**
- * Formatea teléfonos de Tucumán (381) y números argentinos/internacionales sin bloquear otras provincias.
+ * Formatea teléfonos de Tucumán (381) y números argentinos sin bloquear otras provincias.
  */
 export function formatTucumanPhone(raw) {
   const digits = String(raw ?? '').replace(/\D/g, '').slice(0, 13);
@@ -38,25 +45,16 @@ export function normalizeArgentineWhatsAppDigits(raw) {
   let digits = String(raw ?? '').replace(/\D/g, '');
   if (!digits) return '';
 
-  if (digits.startsWith('00')) {
-    digits = digits.slice(2);
-  }
-  if (digits.startsWith('549') && digits.length >= 12) {
-    return digits;
-  }
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('549') && digits.length >= 12) return digits;
   if (digits.startsWith('54') && !digits.startsWith('549') && digits.length >= 11) {
     return `549${digits.slice(2)}`;
   }
-  if (digits.startsWith('0')) {
-    digits = digits.slice(1);
-  }
-  // Quita el "15" local tras característica de 3 dígitos (ej: 381 15 5865561)
+  if (digits.startsWith('0')) digits = digits.slice(1);
   if (/^38115\d{7}$/.test(digits)) {
     digits = `381${digits.slice(5)}`;
   }
-  if (digits.length === 10) {
-    return `549${digits}`;
-  }
+  if (digits.length === 10) return `549${digits}`;
   return digits;
 }
 
@@ -64,15 +62,23 @@ export function isValidEmail(email) {
   return EMAIL_REGEX.test(String(email ?? '').trim());
 }
 
-export function validateName(raw, customError) {
+export function validateFirstName(raw) {
   const value = String(raw ?? '').trim();
-  const valid = value.length >= 3 && LETTER_REGEX.test(value);
+  const valid = value.length >= 2 && LETTER_REGEX.test(value) && PERSON_PART_REGEX.test(value);
   return {
     valid,
     value,
-    error: valid
-      ? null
-      : customError || 'Ingresá tu nombre y apellido (mínimo 3 letras).',
+    error: valid ? null : 'Ingresá tu nombre (mínimo 2 letras).',
+  };
+}
+
+export function validateLastName(raw) {
+  const value = String(raw ?? '').trim();
+  const valid = value.length >= 2 && LETTER_REGEX.test(value) && PERSON_PART_REGEX.test(value);
+  return {
+    valid,
+    value,
+    error: valid ? null : 'Ingresá tu apellido (mínimo 2 letras).',
   };
 }
 
@@ -93,11 +99,11 @@ export function validatePhone(raw, { required = true } = {}) {
     value: formatted,
     error: valid
       ? null
-      : 'Ingresá un número válido de 8 a 13 dígitos (ej: 381 586-5561).',
+      : 'Ingresá un número válido de 8 a 13 dígitos (ej: 381 555-1234).',
   };
 }
 
-export function validateEmail(raw, { required = false } = {}) {
+export function validateEmail(raw, { required = true } = {}) {
   const value = String(raw ?? '').trim();
 
   if (!required && value.length === 0) {
@@ -111,12 +117,30 @@ export function validateEmail(raw, { required = false } = {}) {
     error: valid
       ? null
       : required
-        ? 'Ingresá un correo electrónico válido para recibir recordatorios.'
+        ? 'Ingresá un correo electrónico válido (obligatorio para registrar tu consulta).'
         : 'Ingresá un correo válido (ej: nombre@empresa.com) o dejalo vacío.',
   };
 }
 
-export const MAX_CONTACT_NOTES_LENGTH = 600;
+export function validateServiceArea(raw) {
+  const value = String(raw ?? '').trim();
+  const valid = SERVICE_AREAS.includes(value);
+  return {
+    valid,
+    value,
+    error: valid ? null : 'Seleccioná el área a la que querés comunicarte.',
+  };
+}
+
+export function validatePreferredChannel(raw) {
+  const value = String(raw ?? '').trim();
+  const valid = VALID_CHANNEL_VALUES.has(value);
+  return {
+    valid,
+    value,
+    error: valid ? null : 'Elegí un canal de atención: WhatsApp, Mail o Google Meet.',
+  };
+}
 
 export function validateNotes(raw, { maxLength = MAX_CONTACT_NOTES_LENGTH } = {}) {
   const value = String(raw ?? '').trim();
@@ -126,80 +150,101 @@ export function validateNotes(raw, { maxLength = MAX_CONTACT_NOTES_LENGTH } = {}
     value,
     error: valid
       ? null
-      : `Resumí el detalle en hasta ${maxLength} caracteres para que llegue completo por WhatsApp.`,
+      : `Resumí el motivo en hasta ${maxLength} caracteres para que llegue completo.`,
   };
 }
 
+export function validateConsultationReason(raw, selectedTopics = []) {
+  const value = String(raw ?? '').trim();
+  const topics = Array.isArray(selectedTopics) ? selectedTopics.filter(Boolean) : [];
+  const withinLimit = value.length <= MAX_CONTACT_NOTES_LENGTH;
+  const hasContent = topics.length > 0 || value.length >= 6;
+  const valid = withinLimit && hasContent;
+
+  let error = null;
+  if (!withinLimit) {
+    error = `Resumí el motivo en hasta ${MAX_CONTACT_NOTES_LENGTH} caracteres.`;
+  } else if (!hasContent) {
+    error = 'Elegí al menos un tema sugerido o escribí el motivo de tu consulta (mínimo 6 caracteres).';
+  }
+
+  return { valid, value, error };
+}
+
 export function validateContactForm(values = {}) {
-  const name = validateName(values.name);
+  const area = validateServiceArea(values.area);
+  const firstName = validateFirstName(values.firstName);
+  const lastName = validateLastName(values.lastName);
+  const email = validateEmail(values.email, { required: true });
   const phone = validatePhone(values.phone, { required: true });
-  const email = validateEmail(values.email, { required: false });
-  const notes = validateNotes(values.notes);
+  const channel = validatePreferredChannel(values.channel);
+  const reason = validateConsultationReason(values.reason, values.topics);
+
+  const valid =
+    area.valid &&
+    firstName.valid &&
+    lastName.valid &&
+    email.valid &&
+    phone.valid &&
+    channel.valid &&
+    reason.valid;
 
   return {
-    valid: name.valid && phone.valid && email.valid && notes.valid,
-    fields: { name, phone, email, notes },
+    valid,
+    fields: { area, firstName, lastName, email, phone, channel, reason },
     errors: {
-      name: name.error,
-      phone: phone.error,
+      area: area.error,
+      firstName: firstName.error,
+      lastName: lastName.error,
       email: email.error,
-      notes: notes.error,
+      phone: phone.error,
+      channel: channel.error,
+      reason: reason.error,
     },
   };
+}
+
+export function validatePaymentConfirmation({ confirmed = false, receiptNumber = '' } = {}) {
+  const cleanReceipt = String(receiptNumber ?? '').trim();
+  const receiptValid = cleanReceipt.length === 0 || RECEIPT_REGEX.test(cleanReceipt);
+  const confirmedValid = Boolean(confirmed);
+
+  return {
+    valid: confirmedValid && receiptValid,
+    errors: {
+      confirmed: confirmedValid
+        ? null
+        : 'Confirmá que realizaste la transferencia de $20.000 para habilitar WhatsApp.',
+      receiptNumber: receiptValid
+        ? null
+        : 'Ingresá un número de operación válido (4 a 40 caracteres) o dejalo vacío.',
+    },
+  };
+}
+
+/**
+ * Regla estricta de embudo: WhatsApp SOLO se habilita tras guardar Paso 1 y confirmar el pago de $20.000.
+ */
+export function canUnlockWhatsApp({ step1Saved = false, paymentConfirmed = false, referenceId = '' } = {}) {
+  return Boolean(step1Saved) && Boolean(paymentConfirmed) && String(referenceId ?? '').trim().length > 0;
 }
 
 export function isValidSavedConsultation(record) {
   return Boolean(
     record &&
-    typeof record === 'object' &&
-    typeof record.id === 'string' &&
-    typeof record.area === 'string' &&
-    typeof record.message === 'string' &&
-    record.id.trim().length > 0 &&
-    record.message.trim().length > 0
+      typeof record === 'object' &&
+      typeof record.id === 'string' &&
+      typeof record.area === 'string' &&
+      typeof record.message === 'string' &&
+      record.id.trim().length > 0 &&
+      record.message.trim().length > 0
   );
-}
-
-export function validateAlertForm(input = {}) {
-  const channel = input.channel ?? 'WhatsApp y Email';
-  const requiresPhone = channel === 'WhatsApp' || channel === 'WhatsApp y Email';
-  const requiresEmail = channel === 'Email' || channel === 'WhatsApp y Email';
-
-  const name = validateName(input.name, 'Ingresá tu nombre para personalizar los avisos.');
-  const phone = validatePhone(input.phone, { required: requiresPhone });
-  const email = validateEmail(input.email, { required: requiresEmail });
-  const deadlineIds = Array.isArray(input.deadlineIds) ? input.deadlineIds : [];
-  const deadlinesValid = deadlineIds.length > 0;
-  const deadlines = {
-    valid: deadlinesValid,
-    value: deadlineIds,
-    error: deadlinesValid
-      ? null
-      : 'Seleccioná al menos un vencimiento para activar las alertas.',
-  };
-
-  return {
-    valid: name.valid && phone.valid && email.valid && deadlines.valid,
-    fields: { name, phone, email, deadlines },
-    errors: {
-      name: name.error,
-      phone: phone.error,
-      email: email.error,
-      deadlines: deadlines.error,
-    },
-  };
 }
 
 export function filterTeamMembers(members, filter = 'all') {
   if (!Array.isArray(members)) return [];
   if (filter === 'all') return members;
   return members.filter((member) => member.area === filter);
-}
-
-export function filterDeadlines(deadlines, organism = 'all') {
-  if (!Array.isArray(deadlines)) return [];
-  if (organism === 'all') return deadlines;
-  return deadlines.filter((deadline) => deadline.category === organism);
 }
 
 export function generateReferenceCode(prefix = 'CON') {

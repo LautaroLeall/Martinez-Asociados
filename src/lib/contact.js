@@ -1,5 +1,5 @@
-// contact.js — Fuente única de URLs de WhatsApp, Maps, Instagram y apertura externa segura
-import { STUDIO_INFO } from '../data/studioConfig.js';
+// contact.js — Fuente única de URLs de WhatsApp (tras pago $20.000), Maps e Instagram
+import { CONSULTATION_POLICY, STUDIO_INFO } from '../data/studioConfig.js';
 
 const SAFE_EXTERNAL_PROTOCOL_RE = /^(https:\/\/|mailto:|tel:)/i;
 
@@ -25,80 +25,53 @@ export function buildWhatsAppUrl(message = '', phoneDigits = STUDIO_INFO.whatsap
   return `${base}?text=${encodeURIComponent(cleanMessage)}`;
 }
 
-export function buildContactWhatsAppMessage(values = {}) {
-  const name = String(values.name ?? '').trim() || '[Tu Nombre]';
-  const company = String(values.company ?? '').trim();
-  const companyPart = company ? ` (${company})` : '';
-  const area = values.area || 'Impuestos';
-  const urgency = values.urgency || 'Próximos días';
-  const modality = values.modality || 'Reunión presencial en San Luis 309';
-
-  const topics = Array.isArray(values.topics)
-    ? values.topics.map((t) => String(t).trim()).filter(Boolean)
+export function buildCombinedReason(topics = [], reasonText = '') {
+  const cleanTopics = Array.isArray(topics)
+    ? topics.map((t) => String(t).trim()).filter(Boolean)
     : [];
-  const topicsPart = topics.length > 0 ? ` Quiero averiguar sobre: ${topics.join(', ')}.` : '';
-  const phone = String(values.phone ?? '').trim();
-  const phonePart = phone ? ` WhatsApp: ${phone}.` : '';
+  const cleanReason = String(reasonText ?? '')
+    .trim()
+    .replace(/[.!?]+$/, '');
+
+  if (cleanTopics.length > 0 && cleanReason) {
+    return `${cleanTopics.join(', ')} — ${cleanReason}`;
+  }
+  if (cleanTopics.length > 0) return cleanTopics.join(', ');
+  return cleanReason;
+}
+
+export function buildContactWhatsAppMessage(values = {}) {
+  const firstName = String(values.firstName ?? '').trim();
+  const lastName = String(values.lastName ?? '').trim();
+  const fullName = [firstName, lastName].filter(Boolean).join(' ') || '[Nombre y Apellido]';
+  const reference = String(values.referenceId ?? '').trim();
+  const area = values.area || 'Monotributistas / Impuestos';
+  const channel = values.channel || 'WhatsApp';
   const email = String(values.email ?? '').trim();
-  const emailPart = email ? ` Email: ${email}.` : '';
+  const phone = String(values.phone ?? '').trim();
+  const combinedReason = buildCombinedReason(values.topics, values.reason);
+  const receipt = String(values.receiptNumber ?? '').trim();
   const cleanContext = String(values.diagnosticContext ?? '')
     .trim()
     .replace(/[.!?]+$/, '');
-  const diagnosticPart = cleanContext ? ` Contexto: ${cleanContext}.` : '';
-  const notes = String(values.notes ?? '')
-    .trim()
-    .replace(/[.!?]+$/, '');
-  const notesPart = notes ? ` Detalle: ${notes}.` : '';
 
-  return `Hola Martínez & Asociados, soy ${name}${companyPart}. Consulto por el área de ${area} · Prioridad: ${urgency} · Modalidad: ${modality}.${topicsPart}${phonePart}${emailPart}${diagnosticPart}${notesPart}`;
+  const parts = [
+    `Hola Martínez & Asociados, soy ${fullName}.`,
+    reference ? `Ref: ${reference}.` : '',
+    `Área: ${area}.`,
+    combinedReason ? `Motivo: ${combinedReason}.` : '',
+    `Canal preferido: ${channel}.`,
+    email ? `Email: ${email}.` : '',
+    phone ? `Tel: ${phone}.` : '',
+    `Transferencia de ${CONSULTATION_POLICY.feeDisplay} confirmada${receipt ? ` (Comprobante: ${receipt})` : ''}.`,
+    cleanContext ? `Resumen Diagnóstico PyME: ${cleanContext}.` : '',
+  ].filter(Boolean);
+
+  return parts.join(' ');
 }
 
 export function buildContactWhatsAppUrl(values = {}) {
   return buildWhatsAppUrl(buildContactWhatsAppMessage(values));
-}
-
-export function buildAlertWhatsAppMessage(input = {}, deadlineTitles = []) {
-  const name = String(input.name ?? '').trim() || '[Tu Nombre]';
-  const cuitEnding = input.cuitEnding || 'Todos';
-  const cuitText =
-    cuitEnding === 'Todos'
-      ? 'Todas las terminaciones'
-      : `Terminación CUIT ${cuitEnding}`;
-  const titles =
-    Array.isArray(deadlineTitles) && deadlineTitles.length > 0
-      ? deadlineTitles
-      : ['Vencimientos Mensuales'];
-  const channel = input.channel || 'WhatsApp y Email';
-  const phone = String(input.phone ?? '').trim();
-  const email = String(input.email ?? '').trim();
-  const phonePart = phone ? ` · WhatsApp: ${phone}` : '';
-  const emailPart = email ? ` · Email: ${email}` : '';
-
-  return `Hola Martínez & Asociados, soy ${name}. Quiero activar alertas mensuales de vencimientos para: ${titles.join(', ')} (${cuitText}). Canal elegido: ${channel}${phonePart}${emailPart}.`;
-}
-
-export function buildAlertWhatsAppUrl(input = {}, deadlineTitles = []) {
-  return buildWhatsAppUrl(buildAlertWhatsAppMessage(input, deadlineTitles));
-}
-
-export function buildChecklistText(checklistItems = [], checkedMap = {}, deadlines = []) {
-  const lines = [
-    `${STUDIO_INFO.name.toUpperCase()} (${STUDIO_INFO.streetAddress}, ${STUDIO_INFO.city})`,
-    'CHECKLIST MENSUAL DE GESTIÓN PYME',
-    '------------------------------------------------------------',
-    ...checklistItems.map(
-      (item) => `[${checkedMap[item.id] ? 'X' : ' '}] (${item.timing}) ${item.label}`
-    ),
-    '',
-    'VENCIMIENTOS CLAVE HABITUALES EN TUCUMÁN:',
-    ...deadlines.map(
-      (d) => `- ${d.windowLabel} | ${d.organism} | ${d.title}: ${d.description}`
-    ),
-    '',
-    `WhatsApp directo: ${STUDIO_INFO.whatsappDisplay} (${buildWhatsAppUrl()})`,
-    `Instagram: ${STUDIO_INFO.instagramHandle}`,
-  ];
-  return lines.join('\n');
 }
 
 export function getGoogleMapsUrl() {
@@ -107,27 +80,4 @@ export function getGoogleMapsUrl() {
 
 export function getInstagramUrl() {
   return STUDIO_INFO.instagramUrl;
-}
-
-/**
- * Abre un enlace externo seguro en una nueva pestaña protegiendo la pestaña actual.
- */
-export function openExternalInNewTab(url) {
-  if (!isSafeExternalUrl(url) || typeof window === 'undefined') return false;
-
-  const popup = window.open(url, '_blank', 'noopener,noreferrer');
-  if (popup) return true;
-
-  if (typeof document !== 'undefined') {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.target = '_blank';
-    anchor.rel = 'noopener noreferrer';
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    return true;
-  }
-
-  return false;
 }
