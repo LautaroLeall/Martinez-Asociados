@@ -5,8 +5,10 @@ const VARIANT_CLASSES = {
     'bg-primary text-on-primary shadow-cta hover:bg-primary-hover hover:shadow-cta-hover hover:-translate-y-0.5 focus-visible:ring-primary',
   secondary:
     'bg-surface text-text-primary border border-border-subtle hover:border-primary hover:bg-primary-light/40 hover:text-primary focus-visible:ring-primary',
+  accent:
+    'bg-accent text-on-accent hover:bg-accent-hover hover:-translate-y-0.5 focus-visible:ring-accent focus-visible:ring-offset-dark-section',
   gold:
-    'bg-accent-gold text-on-accent-gold hover:bg-accent-gold-hover hover:-translate-y-0.5 focus-visible:ring-accent-gold focus-visible:ring-offset-dark-section',
+    'bg-accent text-on-accent hover:bg-accent-hover hover:-translate-y-0.5 focus-visible:ring-accent focus-visible:ring-offset-dark-section',
   ghost:
     'bg-transparent text-text-secondary hover:bg-primary-light/45 hover:text-primary focus-visible:ring-primary',
 };
@@ -34,7 +36,7 @@ export function Button({
   return (
     <Component
       type={resolvedType}
-      className={`inline-flex items-center justify-center gap-2 rounded-btn font-semibold leading-none whitespace-nowrap select-none transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-executive active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${variantCls} ${sizeCls} ${fullWidth ? 'w-full' : ''
+      className={`max-w-full inline-flex items-center justify-center gap-2 rounded-btn font-semibold leading-snug text-center whitespace-normal sm:whitespace-nowrap select-none transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-executive active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${variantCls} ${sizeCls} ${fullWidth ? 'w-full' : ''
         } ${className}`.trim()}
       {...rest}
     >
