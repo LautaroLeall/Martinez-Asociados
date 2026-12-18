@@ -66,7 +66,7 @@ export function TeamMemberDrawer({ member, onClose, onConsultMember }) {
           </div>
 
           <div className="pt-5 space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-accent-gold">
+            <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-primary">
               Ideal si sos...
             </p>
             <p className="text-sm leading-relaxed text-text-secondary border-l-2 border-primary pl-3.5">
