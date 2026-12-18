@@ -1,15 +1,16 @@
-// Navbar.jsx — Barra institucional sticky (68px -> 60px) con indicador animado y menú móvil accesible
+// Navbar.jsx — Barra institucional por pestañas/vistas (68px -> 60px) y menú móvil accesible
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Clock, MapPin, Menu, Phone, X } from 'lucide-react';
-import { NAV_LINKS, STUDIO_INFO } from '@/data/studioConfig';
-import { buildWhatsAppUrl } from '@/lib/contact';
+import { ArrowRight, Clock, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
+import { CONSULTATION_POLICY, NAV_LINKS, STUDIO_INFO } from '@/data/studioConfig';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { Drawer } from '@/components/ui/Drawer';
 import { EASE_EXECUTIVE } from '@/lib/motion';
 
-export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
+const DESKTOP_MAIN_TABS = NAV_LINKS.filter((item) => item.id !== 'contacto');
+
+export function Navbar({ activeView, isScrolled, onNavigateView }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -21,19 +22,19 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
     return () => window.removeEventListener('resize', onResize);
   }, [mobileOpen]);
 
-  const handleLinkClick = (sectionId) => {
+  const handleLinkClick = (viewId) => {
     setMobileOpen(false);
-    window.setTimeout(() => {
-      onNavigateSection(sectionId);
-    }, 30);
+    onNavigateView(viewId);
   };
+
+  const isContactActive = activeView === 'contacto';
 
   return (
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-40 pt-safe transition-[height,background-color,box-shadow,border-color] duration-200 ease-executive ${isScrolled || mobileOpen
-          ? 'h-[60px] bg-surface/92 backdrop-blur-md border-b border-border-subtle shadow-navbar'
-          : 'h-[68px] bg-surface-canvas/90 backdrop-blur-sm border-b border-transparent'
+          ? 'h-[60px] bg-surface/95 backdrop-blur-md border-b border-border-subtle shadow-navbar'
+          : 'h-[68px] bg-surface-canvas/95 backdrop-blur-sm border-b border-border-subtle/60'
           }`}
       >
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8">
@@ -52,9 +53,9 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
               </span>
             </a>
 
-            <nav aria-label="Navegación principal" className="hidden lg:flex items-center gap-6">
-              {NAV_LINKS.map((item) => {
-                const isActive = activeSection === item.id;
+            <nav aria-label="Navegación principal" className="hidden lg:flex items-center gap-5">
+              {DESKTOP_MAIN_TABS.map((item) => {
+                const isActive = activeView === item.id;
                 return (
                   <a
                     key={item.id}
@@ -64,7 +65,7 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
                       event.preventDefault();
                       handleLinkClick(item.id);
                     }}
-                    className={`relative py-2 text-[13.5px] whitespace-nowrap shrink-0 transition-colors duration-150 ease-executive ${isActive
+                    className={`relative py-2 text-[13px] whitespace-nowrap shrink-0 transition-colors duration-150 ease-executive ${isActive
                       ? 'text-primary font-semibold'
                       : 'text-text-secondary font-medium hover:text-primary'
                       }`}
@@ -88,14 +89,15 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
                 as="a"
                 href="#contacto"
                 size="sm"
-                variant="primary"
+                variant={isContactActive ? 'primary' : 'primary'}
+                aria-current={isContactActive ? 'page' : undefined}
                 onClick={(event) => {
                   event.preventDefault();
                   handleLinkClick('contacto');
                 }}
-                className="hidden sm:inline-flex"
+                className={`hidden sm:inline-flex ${isContactActive ? 'ring-2 ring-accent/70' : ''}`}
               >
-                <span>Agendar Consulta</span>
+                <span>Consulta / Contacto</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </Button>
 
@@ -135,7 +137,7 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
               handleLinkClick('contacto');
             }}
           >
-            <span>Agendar Consulta</span>
+            <span>Agendar Consulta ({CONSULTATION_POLICY.feeDisplay})</span>
             <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </Button>
         }
@@ -146,7 +148,7 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
             className="divide-y divide-border-subtle border-y border-border-subtle"
           >
             {NAV_LINKS.map((item) => {
-              const isActive = activeSection === item.id;
+              const isActive = activeView === item.id;
               return (
                 <a
                   key={item.id}
@@ -168,8 +170,7 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
                     </span>
                   </span>
                   <ArrowRight
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : 'text-text-muted'
-                      }`}
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : 'text-text-muted'}`}
                     aria-hidden="true"
                   />
                 </a>
@@ -181,7 +182,7 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
             <div className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                {STUDIO_INFO.streetAddress} ({STUDIO_INFO.crossStreets}), {STUDIO_INFO.city}
+                {STUDIO_INFO.streetAddress}, {STUDIO_INFO.city}
               </span>
             </div>
             <div className="flex items-start gap-2.5">
@@ -189,15 +190,14 @@ export function Navbar({ activeSection, isScrolled, onNavigateSection }) {
               <span className="tabular-nums">{STUDIO_INFO.hoursShort}</span>
             </div>
             <div className="flex items-start gap-2.5">
-              <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-              <a
-                href={buildWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-primary hover:underline tabular-nums"
-              >
-                {STUDIO_INFO.whatsappDisplay}
-              </a>
+              <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-0.5 leading-snug">
+                <p>
+                  Consulta profesional:{' '}
+                  <strong className="text-text-primary">{CONSULTATION_POLICY.feeDisplay}</strong>
+                </p>
+                <p>Respuesta en {CONSULTATION_POLICY.responseWindow}</p>
+              </div>
             </div>
           </div>
         </div>
