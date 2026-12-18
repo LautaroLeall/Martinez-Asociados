@@ -211,7 +211,7 @@ export const DIAGNOSTIC_STEPS = [
         answerText: 'Ordenar impuestos y evitar multas',
         score: 15,
         tag: 'Foco Fiscal',
-        recommendedArea: 'Impuestos',
+        recommendedArea: 'Monotributistas / Impuestos',
       },
       {
         id: 'balances',
@@ -220,7 +220,7 @@ export const DIAGNOSTIC_STEPS = [
         answerText: 'Ordenar balances, costos y auditoría',
         score: 20,
         tag: 'Foco Contable',
-        recommendedArea: 'Balances/Auditoría',
+        recommendedArea: 'Balances y Auditoría',
       },
       {
         id: 'procesos',
@@ -229,7 +229,7 @@ export const DIAGNOSTIC_STEPS = [
         answerText: 'Diseñar procesos y tableros PyME',
         score: 22,
         tag: 'Foco Gestión',
-        recommendedArea: 'Asesoramiento PyME',
+        recommendedArea: 'Procesos y RR.HH.',
       },
       {
         id: 'rrhh',
@@ -238,7 +238,7 @@ export const DIAGNOSTIC_STEPS = [
         answerText: 'Reclutamiento de personal y sueldos',
         score: 25,
         tag: 'Foco RR.HH.',
-        recommendedArea: 'Reclutamiento RR.HH.',
+        recommendedArea: 'Procesos y RR.HH.',
       },
     ],
   },
@@ -350,15 +350,6 @@ export const DIAGNOSTIC_STEPS = [
           'Establecer cierre mensual con reporte ejecutivo y revisión de auditoría externa.',
       },
     ],
-  },
-  {
-    id: 'profile',
-    kind: 'profile',
-    pillar: 'Tus Datos',
-    branchLabel: null,
-    question: 'Personalizá tu diagnóstico para recibir la respuesta completa',
-    helper:
-      'Validamos tus datos para armar el resumen dirigido al estudio. No enviamos spam.',
   },
 ];
 
