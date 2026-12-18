@@ -1,185 +1,161 @@
-// ThermometerResult.jsx — Respuesta diagnóstica concreta, hallazgos críticos, plan en 3 pasos y WhatsApp
+// ThermometerResult.jsx — Diagnóstico compacto enfocado en puntos débiles y salto directo a Consulta
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowLeft,
-  Check,
+  ArrowRight,
   CheckCircle2,
-  Copy,
   RotateCcw,
+  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
+import { CONSULTATION_POLICY } from '@/data/studioConfig';
 import { Button } from '@/components/ui/Button';
-import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import { EASE_EXECUTIVE } from '@/lib/motion';
 
 export function ThermometerResult({
   result,
-  copied,
-  onCopySummary,
   onEditAnswers,
   onReset,
   onApplyToContact,
 }) {
   return (
     <div className="space-y-5">
-      {/* Cabecera diagnóstica con puntaje y estado */}
-      <div className="bg-surface border border-border-subtle rounded-card p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-accent-gold">
-              Diagnóstico personalizado
-              {result.profile.name ? ` · ${result.profile.name}` : ''}
-              {result.profile.businessName ? ` (${result.profile.businessName})` : ''}
-            </p>
-            <h3 className="font-serif text-2xl font-semibold text-primary mt-0.5 leading-tight">
-              {result.maturityLevel}
-            </h3>
-          </div>
-          <div className="text-left sm:text-right">
-            <p className="text-xs font-semibold text-text-secondary">Índice de orden PyME</p>
-            <p className="font-serif text-2xl font-semibold text-text-primary tabular-nums leading-tight">
-              {result.totalScore} / 100
+      {/* 1. Puntos débiles y riesgos concretos detectados */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-warning">
+            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <p className="text-xs font-bold uppercase tracking-[0.08em]">
+              Puntos débiles detectados
             </p>
           </div>
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-warning-bg text-on-warning-bg text-xs font-bold tabular-nums">
+            {result.maturityLevel} · {result.totalScore}/100
+          </span>
         </div>
 
-        <div className="w-full h-2.5 bg-surface-alt rounded-full overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${result.totalScore}%` }}
-            transition={{ duration: 0.65, ease: EASE_EXECUTIVE }}
-            className="h-full rounded-full bg-primary"
-          />
-        </div>
-
-        <p className="text-sm leading-relaxed text-text-secondary">{result.maturitySummary}</p>
-
-        {/* Resumen de pilares y ramas evaluadas */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {result.pillars.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-btn bg-surface-canvas border border-border-subtle px-3 py-2 flex items-center justify-between gap-2 min-w-0"
-            >
-              <span className="text-xs font-semibold text-text-secondary shrink-0">
-                {item.pillar}
-              </span>
-              <span className="text-xs font-semibold text-primary truncate text-right">
-                {item.value}
-              </span>
-            </div>
+        <ul className="divide-y divide-border-subtle border-y border-border-subtle text-[13.5px] sm:text-sm leading-relaxed text-text-primary">
+          {result.criticalFindings.map((finding) => (
+            <li key={finding} className="py-2.5 flex items-start gap-2.5">
+              <AlertTriangle
+                className="w-4 h-4 text-warning shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>{finding}</span>
+            </li>
           ))}
+        </ul>
+
+        <div className="space-y-1.5">
+          <div className="w-full h-2 bg-surface-alt rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${result.totalScore}%` }}
+              transition={{ duration: 0.55, ease: EASE_EXECUTIVE }}
+              className="h-full rounded-full bg-primary"
+            />
+          </div>
+          <p className="text-[13px] leading-relaxed text-text-secondary">
+            {result.maturitySummary}
+          </p>
         </div>
       </div>
 
-      {/* Puntos críticos detectados + Plan de acción en 3 pasos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-surface border border-border-subtle rounded-card p-5 space-y-3">
-          <div className="flex items-center gap-2 text-warning">
-            <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <p className="text-[11px] font-bold uppercase tracking-[0.09em]">
-              Puntos críticos detectados
-            </p>
-          </div>
-          <ul className="space-y-2.5 text-[13.5px] leading-relaxed text-text-primary">
-            {result.criticalFindings.map((finding) => (
-              <li key={finding} className="flex items-start gap-2">
-                <span className="text-warning font-bold shrink-0" aria-hidden="true">
-                  ·
-                </span>
-                <span>{finding}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-surface border border-border-subtle rounded-card p-5 space-y-3">
+      {/* 2. Plan de acción y derivación (estructura editorial sin tarjetas anidadas) */}
+      <div className="pt-4 border-t border-border-subtle grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div className="md:col-span-7 space-y-2.5">
           <div className="flex items-center gap-2 text-primary">
             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <p className="text-[11px] font-bold uppercase tracking-[0.09em]">
-              Plan de acción recomendado
+              Plan recomendado
             </p>
           </div>
-          <ol className="space-y-3">
+          <ol className="space-y-2.5">
             {result.actionPlan.map((step) => (
               <li key={step.phase} className="space-y-0.5">
                 <p className="text-xs font-bold text-primary">{step.phase}</p>
-                <p className="text-[13.5px] leading-snug text-text-secondary">{step.detail}</p>
+                <p className="text-[13px] leading-snug text-text-secondary">{step.detail}</p>
               </li>
             ))}
           </ol>
         </div>
-      </div>
 
-      {/* Derivación profesional + Resumen para WhatsApp */}
-      <div className="bg-surface border border-border-subtle rounded-card p-4 sm:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-btn bg-primary-light text-primary inline-flex items-center justify-center shrink-0">
+        <div className="md:col-span-5 md:pl-5 md:border-l md:border-border-subtle space-y-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-btn bg-primary-light text-primary inline-flex items-center justify-center shrink-0">
               <UserCheck className="w-4 h-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-text-primary">
-                Referente sugerido: <span className="text-primary">{result.suggestedLead}</span>
+              <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-text-muted">
+                Referente sugerido
               </p>
-              <p className="text-xs text-text-secondary truncate">
-                Área: {result.suggestedArea} · Equipo: {result.supportTeam}
+              <p className="text-sm font-bold text-primary leading-snug">
+                {result.suggestedLead}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onCopySummary}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover min-h-[34px] px-2.5 rounded-lg bg-primary-light/45 transition-colors"
-          >
-            {copied ? (
-              <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-            )}
-            <span>{copied ? '¡Copiado!' : 'Copiar'}</span>
-          </button>
+          <div className="text-xs text-text-secondary space-y-1">
+            <p>
+              <strong className="text-text-primary">Área:</strong> {result.suggestedArea}
+            </p>
+            <p>
+              <strong className="text-text-primary">Soporte:</strong> {result.supportTeam}
+            </p>
+          </div>
         </div>
-
-        <p className="text-[13px] leading-relaxed text-text-secondary bg-surface-canvas p-3 rounded-btn border border-border-subtle">
-          {result.whatsappMessage}
-        </p>
       </div>
 
-      {/* Acciones finales */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-        <div className="flex items-center justify-center sm:justify-start gap-2">
-          <Button variant="ghost" size="sm" onClick={onEditAnswers}>
-            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Editar respuestas</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onReset}>
-            <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Reiniciar</span>
-          </Button>
+      {/* 3. Cierre y conversión directa a Consulta ($20.000) */}
+      <div className="rounded-card bg-dark-section text-on-dark-section p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-[13px] leading-relaxed text-on-dark-section/90">
+            Llevamos tu diagnóstico prearmado al formulario. Consulta profesional:{' '}
+            <strong className="text-white">{CONSULTATION_POLICY.feeDisplay}</strong> (transferencia
+            anticipada) · Atención en{' '}
+            <strong className="text-white">{CONSULTATION_POLICY.responseWindow}</strong>.
+          </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => onApplyToContact(result.suggestedArea, result.contactContextSummary)}
-          >
-            <span>Cargar en contacto</span>
-          </Button>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div className="flex items-center justify-center sm:justify-start gap-2">
+            <button
+              type="button"
+              onClick={onEditAnswers}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-dark-section/80 hover:text-accent min-h-[36px] px-2 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Editar</span>
+            </button>
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-dark-section/80 hover:text-accent min-h-[36px] px-2 rounded-lg transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Reiniciar</span>
+            </button>
+          </div>
 
           <Button
-            as="a"
-            href={result.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="primary"
+            variant="accent"
             size="md"
+            onClick={() =>
+              onApplyToContact(
+                result.suggestedArea,
+                result.prefillReason,
+                result.contactContextSummary
+              )
+            }
+            className="group"
           >
-            <WhatsAppIcon className="w-4 h-4 shrink-0" />
-            <span>Enviar por WhatsApp</span>
+            <span>Ir a consulta ({CONSULTATION_POLICY.feeDisplay})</span>
+            <ArrowRight
+              className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Button>
         </div>
       </div>
