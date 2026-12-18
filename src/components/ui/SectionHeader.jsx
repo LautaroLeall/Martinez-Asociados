@@ -9,7 +9,7 @@ export function SectionHeader({
   className = '',
 }) {
   const centered = align === 'center';
-  const eyebrowColor = eyebrowTone === 'gold' ? 'text-accent-gold' : 'text-primary';
+  const eyebrowColor = eyebrowTone === 'dark-accent' ? 'text-accent' : 'text-primary';
 
   return (
     <div
