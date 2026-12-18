@@ -1,4 +1,4 @@
-// useThermometer.js — Hook de diagnóstico condicional ramificado con validaciones reales
+// useThermometer.js — Hook de diagnóstico condicional sin doble carga de datos (enfocado en puntos débiles)
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   calculateDiagnosticResult,
@@ -6,25 +6,13 @@ import {
   getActiveDiagnosticSteps,
   validateDiagnosticStep,
 } from '@/lib/thermometerLogic';
-import { formatTucumanPhone } from '@/lib/validators';
-import { useCopyFeedback } from './useCopyFeedback';
-
-const INITIAL_PROFILE = {
-  name: '',
-  businessName: '',
-  phone: '',
-  extraNotes: '',
-};
 
 export function useThermometer() {
   const [stepIndex, setStepIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [answers, setAnswers] = useState({});
-  const [profile, setProfile] = useState(INITIAL_PROFILE);
-  const [touchedProfile, setTouchedProfile] = useState({ name: false, phone: false });
   const [stepError, setStepError] = useState(null);
   const [isCompleted, setIsCompleted] = useState(false);
-  const { copied, copyText, resetCopied } = useCopyFeedback();
 
   const advanceTimerRef = useRef(null);
 
@@ -41,28 +29,19 @@ export function useThermometer() {
   const currentStep = isCompleted ? null : activeSteps[safeStepIndex];
 
   const completedQuestionsCount = useMemo(() => {
-    return activeSteps.filter((step) => {
-      if (step.kind === 'profile') {
-        return validateDiagnosticStep(step, answers, profile).valid;
-      }
-      return validateDiagnosticStep(step, answers, profile).valid;
-    }).length;
-  }, [activeSteps, answers, profile]);
+    return activeSteps.filter((step) => validateDiagnosticStep(step, answers).valid).length;
+  }, [activeSteps, answers]);
 
   const remainingStepsCount = Math.max(0, activeSteps.length - completedQuestionsCount);
-  const profileValidation = useMemo(() => {
-    const profileStep = activeSteps.find((s) => s.kind === 'profile');
-    return profileStep ? validateDiagnosticStep(profileStep, answers, profile) : { valid: true, fieldErrors: {} };
-  }, [activeSteps, answers, profile]);
 
   const result = useMemo(() => {
     if (!isCompleted) return null;
     try {
-      return calculateDiagnosticResult(answers, profile);
+      return calculateDiagnosticResult(answers);
     } catch {
       return null;
     }
-  }, [isCompleted, answers, profile]);
+  }, [isCompleted, answers]);
 
   const selectSingleOption = useCallback(
     (option) => {
@@ -85,8 +64,10 @@ export function useThermometer() {
       advanceTimerRef.current = window.setTimeout(() => {
         if (nextIdx < nextActiveSteps.length) {
           setStepIndex(nextIdx);
+        } else {
+          setIsCompleted(true);
         }
-      }, 150);
+      }, 160);
     },
     [answers, currentStep]
   );
@@ -107,23 +88,9 @@ export function useThermometer() {
     [currentStep]
   );
 
-  const updateProfileField = useCallback((field, rawValue) => {
-    setStepError(null);
-    const value = field === 'phone' ? formatTucumanPhone(rawValue) : rawValue;
-    setProfile((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
-  const markProfileTouched = useCallback((field) => {
-    setTouchedProfile((prev) => ({ ...prev, [field]: true }));
-  }, []);
-
   const goNext = useCallback(() => {
     if (!currentStep) return;
-    const check = validateDiagnosticStep(currentStep, answers, profile);
-
-    if (currentStep.kind === 'profile') {
-      setTouchedProfile({ name: true, phone: true });
-    }
+    const check = validateDiagnosticStep(currentStep, answers);
 
     if (!check.valid) {
       setStepError(check.error);
@@ -138,7 +105,7 @@ export function useThermometer() {
     } else {
       setIsCompleted(true);
     }
-  }, [activeSteps.length, answers, currentStep, profile, safeStepIndex]);
+  }, [activeSteps.length, answers, currentStep, safeStepIndex]);
 
   const goBack = useCallback(() => {
     window.clearTimeout(advanceTimerRef.current);
@@ -166,19 +133,11 @@ export function useThermometer() {
   const reset = useCallback(() => {
     window.clearTimeout(advanceTimerRef.current);
     setAnswers({});
-    setProfile(INITIAL_PROFILE);
-    setTouchedProfile({ name: false, phone: false });
     setStepError(null);
-    resetCopied();
     setIsCompleted(false);
     setDirection(-1);
     setStepIndex(0);
-  }, [resetCopied]);
-
-  const copySummary = useCallback(() => {
-    if (!result) return;
-    copyText(result.whatsappMessage);
-  }, [copyText, result]);
+  }, []);
 
   return {
     activeSteps,
@@ -187,23 +146,16 @@ export function useThermometer() {
     direction,
     currentStep,
     answers,
-    profile,
-    touchedProfile,
-    profileFieldErrors: profileValidation.fieldErrors ?? {},
     stepError,
     isCompleted,
     completedQuestionsCount,
     remainingStepsCount,
     result,
-    copied,
     selectSingleOption,
     toggleMultiOption,
-    updateProfileField,
-    markProfileTouched,
     goNext,
     goBack,
     jumpToStep,
     reset,
-    copySummary,
   };
 }
