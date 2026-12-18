@@ -1,9 +1,11 @@
-// studioConfig.js — Configuración institucional única de Martínez & Asociados
+// studioConfig.js — Configuración institucional única de Martínez & Asociados (Asesores de Negocio)
+
+const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
 
 export const STUDIO_INFO = {
-  name: 'Martínez & Asociados — Asesores Contables',
+  name: 'Martínez & Asociados — Asesores de Negocio',
   shortName: 'Martínez & Asociados',
-  subtitle: 'Asesores Contables',
+  subtitle: 'Asesores de Negocio',
   streetAddress: 'San Luis 309',
   crossStreets: 'entre Crisóstomo Álvarez y San Lorenzo',
   city: 'San Miguel de Tucumán',
@@ -28,117 +30,69 @@ export const STUDIO_INFO = {
     'https://maps.google.com/?q=San+Luis+309,+San+Miguel+de+Tucuman,+Tucuman,+Argentina',
 };
 
+export const CONSULTATION_POLICY = {
+  feeAmount: 20000,
+  feeDisplay: '$20.000',
+  currency: 'ARS',
+  paymentMethod: 'Transferencia bancaria anticipada',
+  responseWindow: '24 a 48 hs hábiles',
+  summary:
+    'La consulta profesional tiene un valor de $20.000 (pago anticipado por transferencia bancaria). Una vez confirmado el pago, coordinamos la atención en un plazo de 24 a 48 hs hábiles.',
+  bankDetails: {
+    bankName: env.VITE_PAYMENT_BANK || 'Banco a confirmar (configurar en studioConfig.js)',
+    accountHolder: env.VITE_PAYMENT_HOLDER || 'Martínez & Asociados — Asesores de Negocio',
+    alias: env.VITE_PAYMENT_ALIAS || 'MARTINEZ.ASOC.TUC',
+    cbu: env.VITE_PAYMENT_CBU || '0000000000000000000000',
+    cuit: env.VITE_PAYMENT_CUIT || '30-00000000-0',
+  },
+};
+
 export const SERVICE_AREAS = [
-  'Impuestos',
-  'Balances/Auditoría',
-  'Asesoramiento PyME',
-  'Reclutamiento RR.HH.',
+  'Monotributistas / Impuestos',
+  'Responsables Inscriptos / Empresas',
+  'Balances y Auditoría',
+  'Procesos y RR.HH.',
+  'Trámites Puntuales',
 ];
 
-export const CONSULTATION_MODALITIES = [
-  {
-    value: 'Reunión presencial en San Luis 309',
-    shortLabel: 'Presencial (San Luis 309)',
-  },
-  {
-    value: 'Videollamada',
-    shortLabel: 'Videollamada',
-  },
-  {
-    value: 'Chat por WhatsApp',
-    shortLabel: 'Chat por WhatsApp',
-  },
-];
-
-export const CONSULTATION_URGENCIES = [
-  {
-    value: 'Urgente (esta semana)',
-    shortLabel: 'Esta semana',
-  },
-  {
-    value: 'Próximos días',
-    shortLabel: 'Próximos días',
-  },
-  {
-    value: 'Planificando a futuro',
-    shortLabel: 'Planificación',
-  },
-];
-
-export const ALERT_CHANNELS = [
+export const CONSULTATION_CHANNELS = [
   {
     value: 'WhatsApp',
-    label: 'Solo WhatsApp',
-    hint: 'Aviso directo al celular',
+    label: 'WhatsApp',
+    hint: 'Respuesta y seguimiento por chat/audio',
   },
   {
-    value: 'Email',
-    label: 'Solo Correo',
-    hint: 'Recordatorio por email',
+    value: 'Mail',
+    label: 'Mail',
+    hint: 'Devolución escrita y documentación por correo',
   },
   {
-    value: 'WhatsApp y Email',
-    label: 'WhatsApp y Email',
-    hint: 'Doble aviso preventivo',
+    value: 'Google Meet',
+    label: 'Google Meet',
+    hint: 'Videollamada agendada con un profesional',
   },
 ];
 
-export const CUIT_ENDINGS = ['Todos', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-
+// 4 rutas principales limpias (Equipo y Preguntas Frecuentes viven dentro de Inicio)
 export const NAV_LINKS = [
   {
-    id: 'etapas',
-    label: 'Soluciones',
-    hint: 'Planes según la etapa de tu negocio',
+    id: 'inicio',
+    label: 'Inicio',
+    hint: 'Quiénes somos, equipo y preguntas frecuentes',
+  },
+  {
+    id: 'servicios',
+    label: 'Servicios',
+    hint: 'Monotributistas, Empresas y Trámites puntuales',
   },
   {
     id: 'termometro',
-    label: 'Diagnóstico',
-    hint: 'Termómetro PyME de 4 preguntas (1 min)',
-  },
-  {
-    id: 'equipo',
-    label: 'Equipo',
-    hint: 'Contadores y especialistas en Tucumán',
-  },
-  {
-    id: 'vencimientos',
-    label: 'Vencimientos',
-    hint: 'Fechas clave, alertas y preguntas frecuentes',
+    label: 'Diagnóstico PyME',
+    hint: 'Detectá puntos débiles y riesgos operativos',
   },
   {
     id: 'contacto',
-    label: 'Ubicación',
-    hint: 'Consulta calificada y oficinas en San Luis 309',
-  },
-];
-
-export const QUICK_WHATSAPP_OPTIONS = [
-  {
-    id: 'impuestos',
-    area: 'Impuestos',
-    title: 'Impuestos, Monotributo y DGR',
-    description: 'ARCA/AFIP, Rentas Tucumán, TEM y recupero de retenciones.',
-    lead: 'CPN Nicolás Martínez',
-    message:
-      'Hola Martínez & Asociados, quiero hacer una consulta sobre impuestos (Monotributo, IVA, DGR Tucumán o TEM).',
-  },
-  {
-    id: 'contable',
-    area: 'Balances/Auditoría',
-    title: 'Balances, Certificaciones y Auditoría',
-    description: 'Estados contables certificados ante CGCET y control de caja/stock.',
-    lead: 'CPN Hebe Guerrero · CPN Gustavo Recupero',
-    message:
-      'Hola Martínez & Asociados, necesito asesoramiento sobre balances, certificaciones contables o auditoría.',
-  },
-  {
-    id: 'rrhh',
-    area: 'Reclutamiento RR.HH.',
-    title: 'Búsqueda de Personal, Sueldos y Procesos',
-    description: 'Selección de empleados, F.931 y orden administrativo PyME.',
-    lead: 'Lic. Sebastián Martínez',
-    message:
-      'Hola Martínez & Asociados, quiero consultar por búsqueda de personal, sueldos o diseño de procesos para mi negocio.',
+    label: 'Consulta / Contacto',
+    hint: 'Turnos ($20.000), transferencia y San Luis 309',
   },
 ];

@@ -1,259 +1,211 @@
-// servicesData.js — Cinco áreas integradas del estudio con metodología y referentes
+// servicesData.js — Servicios estructurados en 3 pestañas: Monotributistas, RI/Empresas y Trámites Puntuales
 
-export const SERVICE_MODULES = [
+export const SERVICE_CATEGORY_TABS = [
   {
-    id: 'impuestos',
+    id: 'monotributistas',
     order: '01',
-    shortLabel: 'Impuestos',
-    eyebrow: 'Área Fiscal y Tributaria',
-    title: 'Asesoría Integral de Impuestos',
-    summary:
-      'Presentamos tus impuestos en término (Monotributo, IVA, DGR Tucumán y TEM) con planificación preventiva.',
-    plainLanguageIntro:
-      'Calculamos y presentamos tus impuestos nacionales, provinciales y municipales avisándote siempre con anticipación cuánto vas a pagar y recuperando retenciones bancarias a tu favor.',
-    everydayExample:
-      'Acompañamos desde un comercio o profesional en Monotributo hasta empresas Responsables Inscriptas que operan en varias provincias.',
-    bullets: [
-      'Monotributo, IVA, Ganancias y Bienes Personales',
-      'Ingresos Brutos (DGR Tucumán) y Convenio Multilateral',
-      'Tributo Municipal (TEM) y recupero de retenciones',
-    ],
-    detailedBullets: [
-      'Liquidación mensual de IVA, Libro IVA Digital e Ingresos Brutos (DGR Tucumán y Convenio Multilateral) con control previo de comprobantes.',
-      'Gestión de Tributo Económico Municipal (TEM), Salud Pública y trámite de exclusión o devolución de retenciones bancarias.',
-      'Altas, bajas y recategorizaciones de Monotributo con control mensual de facturación acumulada.',
-      'Proyección anual de Ganancias y Bienes Personales para planificar pagos sin sobresaltos.',
-    ],
-    whatYouNeedToStart: [
-      'Tu número de CUIT y Clave Fiscal (si todavía no los tenés, te guiamos paso a paso para tramitarlos).',
-      'Contarnos tu encuadre actual (Monotributo, Responsable Inscripto, Sociedad) o el proyecto que vas a iniciar.',
-    ],
-    targetArea: 'Impuestos',
-    idealStages: ['Emprendedores y Comercios', 'PyMEs en crecimiento', 'Empresas y Sociedades'],
-    methodology: [
+    label: 'Monotributistas',
+    shortLabel: 'Monotributo',
+    eyebrow: 'Emprendedores, Oficios y Comercios Iniciales',
+    headline: 'Acompañamiento mensual para operar en regla y sin sorpresas',
+    description:
+      'Controlamos tu facturación acumulada, tus vencimientos en ARCA/AFIP y DGR Tucumán, y te avisamos con tiempo antes de cualquier recategorización o cambio de régimen.',
+    defaultArea: 'Monotributistas / Impuestos',
+    leadName: 'CPN Nicolás Martínez · CPN María Lucía Dibi',
+    items: [
       {
-        stepTitle: '01. Diagnóstico fiscal inicial',
-        stepDesc:
-          'Revisamos tu situación en ARCA/AFIP y DGR Tucumán para detectar deudas ocultas o saldos a favor sin aprovechar.',
+        id: 'mono-altas',
+        iconKey: 'impuestos',
+        title: 'Altas, encuadre inicial y facturación electrónica',
+        summary:
+          'Dejamos tu actividad formalizada desde el día uno con la categoría correcta y facturación lista.',
+        bullets: [
+          'Inscripción en Monotributo (ARCA/AFIP) y habilitación de punto de venta.',
+          'Alta en Ingresos Brutos (DGR Tucumán) y Tributo Económico Municipal (TEM).',
+          'Guía práctica para emitir facturas electrónicas sin errores.',
+        ],
+        targetArea: 'Monotributistas / Impuestos',
+        defaultTopic: 'Alta de Monotributo e inicio de actividad',
+        leadName: 'CPN María Lucía Dibi',
+        leadRole: 'Contadora Pública Nacional · Gestión Tributaria',
+        leadPhoto: '/images/team/maria-lucia-dibi.jpg',
       },
       {
-        stepTitle: '02. Calendario mensual anticipado',
-        stepDesc:
-          'Cada mes te avisamos con tiempo qué comprobantes enviar y el monto estimado antes del vencimiento.',
+        id: 'mono-control',
+        iconKey: 'contabilidad',
+        title: 'Control mensual de facturación, topes y recategorización',
+        summary:
+          'Seguimiento mes a mes para que nunca te excluyan de oficio por pasarte de categoría.',
+        bullets: [
+          'Monitoreo acumulado de los últimos 12 meses de ventas y compras.',
+          'Recategorización semestral planificada con estimación de cuota.',
+          'Control de cuenta corriente en ARCA y débitos/credenciales de obra social.',
+        ],
+        targetArea: 'Monotributistas / Impuestos',
+        defaultTopic: 'Control de topes y recategorización',
+        leadName: 'CPN María Lucía Dibi',
+        leadRole: 'Contadora Pública Nacional · Gestión Tributaria',
+        leadPhoto: '/images/team/maria-lucia-dibi.jpg',
       },
       {
-        stepTitle: '03. Planificación tributaria continua',
-        stepDesc:
-          'Evaluamos recategorizaciones, deducciones y encuadre legal para proteger tu rentabilidad dentro de la ley.',
+        id: 'mono-pase-ri',
+        iconKey: 'procesos',
+        title: 'Acompañamiento para pasar a Responsable Inscripto',
+        summary:
+          'Si tu negocio creció y estás cerca del tope, proyectamos los números antes de dar el salto.',
+        bullets: [
+          'Simulación comparativa de IVA, Ganancias e Ingresos Brutos.',
+          'Ordenamiento de compras con factura A para aprovechar crédito fiscal.',
+          'Traspaso prolijo y sin multas ni períodos descubiertos.',
+        ],
+        targetArea: 'Monotributistas / Impuestos',
+        defaultTopic: 'Planificación de pase a Responsable Inscripto',
+        leadName: 'CPN Nicolás Martínez',
+        leadRole: 'Contador Público Nacional · Impuestos y Auditoría',
+        leadPhoto: '/images/team/nicolas-martinez.jpg',
       },
     ],
-    leadName: 'CPN Nicolás Martínez',
-    leadRole: 'Contador Público Nacional · Impuestos y Auditoría',
-    leadPhoto: '/images/team/nicolas-martinez.jpg',
-    featured: true,
   },
   {
-    id: 'contabilidad',
+    id: 'empresas',
     order: '02',
-    shortLabel: 'Balances',
-    eyebrow: 'Contabilidad Estratégica',
-    title: 'Contabilidad y Estados Contables',
-    summary:
-      'Ordenamos tus ingresos y gastos, preparamos balances certificados ante el CGCET y medimos tu ganancia real.',
-    plainLanguageIntro:
-      'Llevamos la contabilidad de tu negocio al día para que conozcas exactamente cuánto entra, cuánto sale y cuánto ganás, con estados contables listos para bancos, socios o licitaciones.',
-    everydayExample:
-      'Clave para comercios que necesitan controlar sus márgenes o sociedades que presentan balances certificados ante entidades financieras.',
-    bullets: [
-      'Balances anuales e intermedios certificados',
-      'Certificaciones de ingresos y contables ante el CGCET',
-      'Informes claros de costos y rentabilidad mensual',
-    ],
-    detailedBullets: [
-      'Confección de Estados Contables anuales e intermedios ajustados por inflación, claros y auditables.',
-      'Certificaciones de ingresos y certificaciones contables legalizadas ante el CGCET para bancos, garantías o licitaciones.',
-      'Conciliaciones bancarias, de tarjetas y billeteras virtuales para evitar diferencias en caja.',
-      'Reportes mensuales entendibles de márgenes, gastos fijos y punto de equilibrio.',
-    ],
-    whatYouNeedToStart: [
-      'Últimos balances (si existen) o movimientos de compras, ventas y extractos bancarios.',
-      'Si nunca llevaste contabilidad formal, estructuramos el plan de cuentas desde cero.',
-    ],
-    targetArea: 'Balances/Auditoría',
-    idealStages: ['Comercios en crecimiento', 'Profesionales', 'Sociedades (SRL / SA)'],
-    methodology: [
+    label: 'Responsables Inscriptos y Empresas',
+    shortLabel: 'RI y Empresas',
+    eyebrow: 'PyMEs, Comercios Consolidados y Sociedades (SRL / SA)',
+    headline: 'Gestión integral impositiva, contable, laboral y operativa',
+    description:
+      'Coordinamos todas las áreas clave bajo un mismo equipo: impuestos mensuales, balances certificados ante el CGCET, sueldos, auditoría y procesos para escalar con orden.',
+    defaultArea: 'Responsables Inscriptos / Empresas',
+    leadName: 'CPN Nicolás Martínez · CPN Hebe Guerrero · Lic. Sebastián Martínez',
+    items: [
       {
-        stepTitle: '01. Relevamiento y orden base',
-        stepDesc:
-          'Organizamos cuentas, comprobantes y resúmenes bancarios bajo un esquema claro y trazable.',
+        id: 'emp-impuestos',
+        iconKey: 'impuestos',
+        title: 'Impuestos mensuales y planificación tributaria',
+        summary:
+          'Liquidaciones anticipadas para prever tu caja mes a mes en nación, provincia y municipio.',
+        bullets: [
+          'IVA, Libro IVA Digital, Ganancias y Bienes Personales.',
+          'Ingresos Brutos (DGR Tucumán y Convenio Multilateral) + TEM.',
+          'Control de saldos a favor, retenciones bancarias y calendario preventivo.',
+        ],
+        targetArea: 'Responsables Inscriptos / Empresas',
+        defaultTopic: 'IVA, Ganancias, DGR Tucumán / Convenio Multilateral',
+        leadName: 'CPN Nicolás Martínez',
+        leadRole: 'Contador Público Nacional · Impuestos y Auditoría',
+        leadPhoto: '/images/team/nicolas-martinez.jpg',
       },
       {
-        stepTitle: '02. Registración mensual continua',
-        stepDesc:
-          'Cargamos y controlamos los movimientos mes a mes para evitar cierres apurados a fin de ejercicio.',
+        id: 'emp-balances',
+        iconKey: 'contabilidad',
+        title: 'Estados Contables certificados (CGCET) y Auditoría',
+        summary:
+          'Balances claros listos para bancos, licitaciones y socios, junto con control de caja y stock.',
+        bullets: [
+          'Confección y certificación de balances anuales e intermedios ante el CGCET.',
+          'Auditoría externa con dictamen profesional e informes de gestión.',
+          'Auditoría interna de caja diaria, stock y cuentas corrientes.',
+        ],
+        targetArea: 'Balances y Auditoría',
+        defaultTopic: 'Balance anual / intermedio certificado CGCET',
+        leadName: 'CPN Hebe Guerrero',
+        leadRole: 'Contadora Pública Nacional · Contabilidad y Balances',
+        leadPhoto: '/images/team/hebe-guerrero.jpg',
       },
       {
-        stepTitle: '03. Entrega y lectura ejecutiva',
-        stepDesc:
-          'Te entregamos el balance o informe y te explicamos cada indicador en lenguaje cotidiano.',
+        id: 'emp-sueldos-rrhh',
+        iconKey: 'rrhh',
+        title: 'Sueldos, F.931, Reclutamiento y Diseño de Procesos',
+        summary:
+          'Liquidación laboral sin errores, selección de personal confiable y circuitos ordenados.',
+        bullets: [
+          'Liquidación mensual de haberes, aguinaldos, F.931 y Libro de Sueldos Digital.',
+          'Búsqueda, entrevistas y presentación de terna finalista de candidatos.',
+          'Diseño de procedimientos de caja, compras, costos y tableros de control.',
+        ],
+        targetArea: 'Procesos y RR.HH.',
+        defaultTopic: 'Liquidación de sueldos F.931 y procesos/RR.HH.',
+        leadName: 'Lic. Sebastián Martínez',
+        leadRole: 'Lic. en Administración · RR.HH. y Procesos',
+        leadPhoto: '/images/team/sebastian-martinez.jpg',
       },
     ],
-    leadName: 'CPN Hebe Guerrero',
-    leadRole: 'Contadora Pública Nacional · Contabilidad y Balances',
-    leadPhoto: '/images/team/hebe-guerrero.jpg',
-    featured: true,
   },
   {
-    id: 'auditoria',
+    id: 'tramites',
     order: '03',
-    shortLabel: 'Auditoría',
-    eyebrow: 'Control y Transparencia',
-    title: 'Auditoría Externa e Interna',
-    summary:
-      'Revisamos cajas, stock y circuitos operativos para detectar desvíos o errores y resguardar tu patrimonio.',
-    plainLanguageIntro:
-      'Realizamos un control técnico independiente sobre el flujo de dinero, mercadería y cuentas corrientes para confirmar que todo coincida y corregir puntos vulnerables.',
-    everydayExample:
-      'Recomendado en comercios con varios turnos de caja, depósitos de alto movimiento o sociedades que requieren transparencia entre socios.',
-    bullets: [
-      'Auditoría externa con dictamen profesional',
-      'Control de arqueos de caja, stock y cuentas corrientes',
-      'Detección temprana de fugas o fallas administrativas',
-    ],
-    detailedBullets: [
-      'Auditoría externa de Estados Contables con informe independiente válido ante bancos, inversores y organismos.',
-      'Arqueos de caja, inventarios de depósito y conciliación de cuentas corrientes de clientes y proveedores.',
-      'Revisión de circuitos de autorización de compras, pagos y descuentos.',
-      'Plan práctico de mejoras internas aplicable al ritmo real de tu empresa.',
-    ],
-    whatYouNeedToStart: [
-      'Una reunión breve para priorizar qué área auditar primero (caja, stock, compras o balance).',
-      'Acceso a los registros actuales, ya sea un sistema de gestión o planillas de control.',
-    ],
-    targetArea: 'Balances/Auditoría',
-    idealStages: ['Comercios con depósito o sucursales', 'PyMEs con socios', 'Empresas Consolidadas'],
-    methodology: [
+    label: 'Trámites y Gestiones Puntuales',
+    shortLabel: 'Trámites',
+    eyebrow: 'Servicios del Día · Puerta de Entrada al Estudio',
+    headline: 'Resoluciones concretas sin necesidad de abono mensual previo',
+    description:
+      'Si necesitás destrabar una gestión puntual, presentar una certificación o regularizar tu situación fiscal en Tucumán, intervenimos con alcance claro y respuesta ágil.',
+    defaultArea: 'Trámites Puntuales',
+    leadName: 'CPN Nicolás Martínez · CPN Hebe Guerrero',
+    items: [
       {
-        stepTitle: '01. Mapa de riesgos críticos',
-        stepDesc:
-          'Identificamos los puntos sensibles en caja, compras, facturación y movimiento de stock.',
+        id: 'tram-certificaciones',
+        iconKey: 'contabilidad',
+        title: 'Certificaciones de ingresos y contables ante el CGCET',
+        summary:
+          'Documentación legalizada para bancos, alquileres, créditos, licitaciones o garantías.',
+        bullets: [
+          'Certificación de ingresos personales o de actividad comercial.',
+          'Manifestación de bienes y origen lícito de fondos.',
+          'Legalización directa ante el Colegio de Graduados (CGCET).',
+        ],
+        targetArea: 'Trámites Puntuales',
+        defaultTopic: 'Certificación de ingresos / contable CGCET',
+        leadName: 'CPN Hebe Guerrero',
+        leadRole: 'Contadora Pública Nacional · Contabilidad y Balances',
+        leadPhoto: '/images/team/hebe-guerrero.jpg',
       },
       {
-        stepTitle: '02. Verificación y pruebas de campo',
-        stepDesc:
-          'Ejecutamos muestreos y cruces documentales concretos sin interrumpir tu operación.',
+        id: 'tram-sircreb',
+        iconKey: 'auditoria',
+        title: 'Recupero de retenciones bancarias (SIRCREB / DGR)',
+        summary:
+          'Frenamos descuentos excesivos en tu cuenta bancaria y gestionamos devoluciones o exclusiones.',
+        bullets: [
+          'Revisión de padrón de riesgo fiscal en DGR Tucumán.',
+          'Trámite de exclusión, reducción de alícuotas o compensación de saldos.',
+          'Regularización de declaraciones juradas omitidas que disparan retenciones.',
+        ],
+        targetArea: 'Trámites Puntuales',
+        defaultTopic: 'Recupero de retenciones bancarias (SIRCREB / DGR)',
+        leadName: 'CPN Nicolás Martínez',
+        leadRole: 'Contador Público Nacional · Impuestos y Auditoría',
+        leadPhoto: '/images/team/nicolas-martinez.jpg',
       },
       {
-        stepTitle: '03. Informe y plan de blindaje',
-        stepDesc:
-          'Presentamos hallazgos claros junto con controles simples para evitar recurrencias.',
+        id: 'tram-regularizacion',
+        iconKey: 'impuestos',
+        title: 'Altas rápidas, trámites ARCA/DGR y regularizaciones',
+        summary:
+          'Soluciones puntuales para deudas, intimaciones, planes de facilidades y segundas opiniones.',
+        bullets: [
+          'Relevamiento completo de deuda y planes de pago en ARCA/AFIP y DGR.',
+          'Respuestas técnicas a intimaciones, requerimientos o inspecciones.',
+          'Consulta puntual de diagnóstico o segunda opinión profesional.',
+        ],
+        targetArea: 'Trámites Puntuales',
+        defaultTopic: 'Trámite puntual ARCA/DGR o regularización de deuda',
+        leadName: 'CPN Gustavo Gabriel Recupero',
+        leadRole: 'Contador Público Nacional · Asesoramiento y Auditoría',
+        leadPhoto: '/images/team/gustavo-recupero.jpg',
       },
     ],
-    leadName: 'CPN Gustavo Gabriel Recupero',
-    leadRole: 'Contador Público Nacional · Asesoramiento y Auditoría',
-    leadPhoto: '/images/team/gustavo-recupero.jpg',
-    featured: false,
-  },
-  {
-    id: 'procesos',
-    order: '04',
-    shortLabel: 'Procesos',
-    eyebrow: 'Gestión y Datos',
-    title: 'Asesoramiento y Diseño de Procesos',
-    summary:
-      'Estructuramos compras, caja, cobranzas y tableros de datos para que tu negocio funcione sin depender solo de vos.',
-    plainLanguageIntro:
-      'Te ayudamos a pasar de la gestión informal a circuitos ordenados para comprar, cobrar, controlar costos y seguir la marcha del negocio en tableros claros.',
-    everydayExample:
-      'Ideal para dueños de comercios o PyMEs que dedican demasiadas horas a apagar incendios y quieren delegar con respaldo.',
-    bullets: [
-      'Orden de compras, caja diaria, cobranzas y pagos',
-      'Estructura real de costos y márgenes por producto',
-      'Tableros simples con datos clave para decidir',
-    ],
-    detailedBullets: [
-      'Diseño de procedimientos claros y escritos para caja diaria, facturación, compras, cobranzas y pagos.',
-      'Cálculo real de costos y márgenes por línea de producto o servicio.',
-      'Armado de tableros visuales con indicadores de ventas, gastos y cuentas a cobrar.',
-      'Acompañamiento práctico al equipo administrativo para sostener el nuevo orden.',
-    ],
-    whatYouNeedToStart: [
-      'Contarnos cómo operás hoy en una semana típica y qué tareas generan más cuellos de botella.',
-      'No necesitás cambiar de software: adaptamos los circuitos a las herramientas que ya usás.',
-    ],
-    targetArea: 'Asesoramiento PyME',
-    idealStages: ['Comercios en expansión', 'PyMEs familiares', 'Empresas con varias áreas'],
-    methodology: [
-      {
-        stepTitle: '01. Relevamiento operativo',
-        stepDesc:
-          'Detectamos duplicaciones, tiempos muertos y vacíos de información en la gestión cotidiana.',
-      },
-      {
-        stepTitle: '02. Diseño de circuitos simples',
-        stepDesc:
-          'Definimos responsables, pasos y controles sin burocracia innecesaria.',
-      },
-      {
-        stepTitle: '03. Tablero de seguimiento',
-        stepDesc:
-          'Implementamos indicadores claros para evaluar el negocio en pocos minutos.',
-      },
-    ],
-    leadName: 'María Laura Ugarte',
-    leadRole: 'Administración de Empresas · Análisis de Datos y Procesos',
-    leadPhoto: '/images/team/maria-laura-ugarte.jpg',
-    featured: false,
-  },
-  {
-    id: 'rrhh',
-    order: '05',
-    shortLabel: 'RR.HH.',
-    eyebrow: 'Talento y Organización',
-    title: 'Reclutamiento de Personal y RR.HH.',
-    summary:
-      'Seleccionamos perfiles confiables para tu equipo y liquidamos sueldos y cargas sociales sin errores.',
-    plainLanguageIntro:
-      'Nos encargamos de definir el puesto, filtrar currículums, entrevistar candidatos y presentarte una terna finalista, junto con la liquidación mensual de sueldos y aportes.',
-    everydayExample:
-      'Sirve tanto para incorporar a tu primer empleado en un comercio como para profesionalizar áreas clave en una empresa.',
-    bullets: [
-      'Búsqueda, entrevistas y terna de finalistas',
-      'Liquidación de sueldos, F.931 y Libro Digital',
-      'Definición de roles y acompañamiento al ingreso',
-    ],
-    detailedBullets: [
-      'Publicación, filtrado de perfiles, entrevistas estructuradas y presentación de terna finalista con informe comparativo.',
-      'Liquidación mensual de haberes, aguinaldos, vacaciones, licencias y cargas sociales (F.931).',
-      'Altas y bajas laborales en ARCA/AFIP y encuadre correcto en el convenio colectivo aplicable.',
-      'Definición de tareas, horarios y seguimiento durante los primeros meses de incorporación.',
-    ],
-    whatYouNeedToStart: [
-      'Contarnos qué puesto necesitás cubrir (tareas, horario, perfil) o el tamaño actual de tu nómina.',
-      'Te asesoramos sobre el costo laboral real antes de tomar la decisión de contratar.',
-    ],
-    targetArea: 'Reclutamiento RR.HH.',
-    idealStages: ['Primer empleado en comercio', 'PyMEs en crecimiento', 'Empresas Consolidadas'],
-    methodology: [
-      {
-        stepTitle: '01. Perfil y alcance del puesto',
-        stepDesc:
-          'Acordamos tareas concretas, competencias clave y condiciones de trabajo.',
-      },
-      {
-        stepTitle: '02. Filtrado y entrevistas',
-        stepDesc:
-          'Evaluamos experiencia, referencias y ajuste cultural para ahorrarte decenas de entrevistas.',
-      },
-      {
-        stepTitle: '03. Terna final y alta laboral',
-        stepDesc:
-          'Elegís entre los mejores candidatos y dejamos toda la documentación laboral en regla.',
-      },
-    ],
-    leadName: 'Lic. Sebastián Martínez',
-    leadRole: 'Lic. en Administración · RR.HH. y Procesos',
-    leadPhoto: '/images/team/sebastian-martinez.jpg',
-    featured: false,
   },
 ];
+
+// Catálogo plano compatible con SEO / JSON-LD (OfferCatalog) y llms.txt
+export const SERVICE_MODULES = SERVICE_CATEGORY_TABS.flatMap((tab) =>
+  tab.items.map((item) => ({
+    id: item.id,
+    categoryId: tab.id,
+    categoryLabel: tab.label,
+    title: item.title,
+    summary: item.summary,
+    targetArea: item.targetArea,
+  }))
+);
