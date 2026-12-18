@@ -25,7 +25,7 @@ export function TeamPortrait({ member, size = 'md' }) {
     <div
       role="img"
       aria-label={`Monograma de ${member.name}`}
-      className="w-full h-full rounded-full bg-primary text-on-primary flex items-center justify-center ring-1 ring-inset ring-accent-gold/50"
+      className="w-full h-full rounded-full bg-primary text-on-primary flex items-center justify-center ring-1 ring-inset ring-accent/60"
     >
       <span className={`font-serif font-semibold tracking-wide ${textSize}`}>
         {member.initials}

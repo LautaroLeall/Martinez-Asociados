@@ -1,84 +1,130 @@
-// HeroEmblem3D.jsx — Pieza 3D interactiva por planos en perspectiva del sello "X" institucional
+// HeroEmblem3D.jsx — Monograma 3D con seguimiento global del mouse, brillo dinámico y flotación suave
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
 
-const SPRING_CFG = { stiffness: 190, damping: 22, mass: 0.55 };
+const SPRING_TILT = { stiffness: 150, damping: 20, mass: 0.5 };
+const SPRING_GLARE = { stiffness: 170, damping: 24, mass: 0.45 };
 
 export function HeroEmblem3D() {
   const ref = useRef(null);
   const [interactive, setInteractive] = useState(false);
 
-  const rawX = useMotionValue(-8);
-  const rawY = useMotionValue(12);
-  const rotateX = useSpring(rawX, SPRING_CFG);
-  const rotateY = useSpring(rawY, SPRING_CFG);
+  const rawX = useMotionValue(-6);
+  const rawY = useMotionValue(10);
+  const rawGlareX = useMotionValue(35);
+  const rawGlareY = useMotionValue(30);
+
+  const rotateX = useSpring(rawX, SPRING_TILT);
+  const rotateY = useSpring(rawY, SPRING_TILT);
+  const glareX = useSpring(rawGlareX, SPRING_GLARE);
+  const glareY = useSpring(rawGlareY, SPRING_GLARE);
+
+  const dynamicSheen = useMotionTemplate`radial-gradient(64px circle at ${glareX}% ${glareY}%, rgba(129, 189, 150, 0.38), rgba(255, 255, 255, 0.14) 45%, transparent 78%)`;
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const coarse = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
-    setInteractive(!coarse && !reduced);
-  }, []);
+    if (typeof window === 'undefined') return undefined;
 
-  const handlePointerMove = (event) => {
-    if (!interactive || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-    rawY.set((px - 0.5) * 32);
-    rawX.set((0.5 - py) * 32);
-  };
+    const mqFine = window.matchMedia?.('(pointer: fine)');
+    const mqReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const canTrack = Boolean(mqFine?.matches) && !mqReduced?.matches;
+    setInteractive(canTrack);
 
-  const handlePointerLeave = () => {
-    rawX.set(-8);
-    rawY.set(12);
-  };
+    if (!canTrack) return undefined;
+
+    const handleGlobalMove = (event) => {
+      const el = ref.current;
+      if (!el) return;
+
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      // Normaliza distancia relativa al viewport para seguimiento fluido en toda la pantalla
+      const normX = Math.max(-1, Math.min(1, (event.clientX - cx) / (window.innerWidth * 0.55)));
+      const normY = Math.max(-1, Math.min(1, (event.clientY - cy) / (window.innerHeight * 0.55)));
+
+      rawY.set(normX * 26);
+      rawX.set(-normY * 24);
+      rawGlareX.set(50 + normX * 36);
+      rawGlareY.set(50 + normY * 36);
+    };
+
+    const handleMouseLeaveWindow = () => {
+      rawX.set(-6);
+      rawY.set(10);
+      rawGlareX.set(35);
+      rawGlareY.set(30);
+    };
+
+    window.addEventListener('pointermove', handleGlobalMove, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeaveWindow);
+
+    return () => {
+      window.removeEventListener('pointermove', handleGlobalMove);
+      document.removeEventListener('mouseleave', handleMouseLeaveWindow);
+    };
+  }, [rawGlareX, rawGlareY, rawX, rawY]);
 
   return (
     <div
       ref={ref}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={{ perspective: 720 }}
+      style={{ perspective: 820 }}
       aria-hidden="true"
-      title="Sello geométrico 3D · Martínez & Asociados"
-      className="hidden sm:flex items-center justify-center w-14 h-14 shrink-0 select-none"
+      className="hidden sm:flex items-center justify-center w-16 h-16 shrink-0 select-none"
     >
       <motion.div
-        style={{
-          rotateX: interactive ? rotateX : 0,
-          rotateY: interactive ? rotateY : 0,
-          transformStyle: 'preserve-3d',
-        }}
-        className="relative w-12 h-12"
+        animate={{ y: [0, -3.5, 0] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        className="w-14 h-14 cursor-default"
       >
-        {/* Plano posterior profundo (#073539) */}
-        <span
-          style={{ transform: 'translateZ(-8px)' }}
-          className="absolute inset-0 rounded-xl bg-dark-section/85 border border-secondary/40"
-        />
-
-        {/* Plano intermedio (#0D5257) */}
-        <span
-          style={{ transform: 'translateZ(0px)' }}
-          className="absolute inset-0 rounded-xl bg-primary border border-secondary/50 shadow-cta"
-        />
-
-        {/* Plano frontal elevado con trazo "X" y núcleo dorado */}
-        <span
-          style={{ transform: 'translateZ(10px)' }}
-          className="absolute inset-0 rounded-xl flex items-center justify-center"
+        <motion.div
+          style={{
+            rotateX: interactive ? rotateX : 0,
+            rotateY: interactive ? rotateY : 0,
+            transformStyle: 'preserve-3d',
+          }}
+          className="relative w-full h-full will-change-transform"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M5.5 5.5L18.5 18.5M18.5 5.5L5.5 18.5"
-              stroke="#FFFFFF"
-              strokeWidth="2.4"
-              strokeLinecap="round"
+          {/* Plano posterior profundo (#053D43) */}
+          <span
+            style={{ transform: 'translateZ(-12px)' }}
+            className="absolute inset-0 rounded-2xl bg-dark-section/95 border border-secondary/50 shadow-card-hover"
+          />
+
+          {/* Plano intermedio (#08565E) */}
+          <span
+            style={{ transform: 'translateZ(0px)' }}
+            className="absolute inset-0 rounded-2xl bg-primary border border-secondary/60 shadow-cta"
+          />
+
+          {/* Reflejo sutil dinámico acorde a la inclinación */}
+          <motion.span
+            style={{
+              transform: 'translateZ(6px)',
+              background: dynamicSheen,
+            }}
+            className="absolute inset-0 rounded-2xl pointer-events-none"
+          />
+
+          {/* Plano frontal elevado con monograma oficial blanco + detalle salvia */}
+          <span
+            style={{ transform: 'translateZ(16px)' }}
+            className="absolute inset-0 rounded-2xl p-2.5 flex flex-col items-center justify-center"
+          >
+            <img
+              src="/images/brand/monogram-white.png"
+              alt=""
+              width={36}
+              height={36}
+              decoding="async"
+              draggable={false}
+              className="w-full h-full object-contain select-none drop-shadow-sm"
             />
-            <circle cx="12" cy="12" r="2.6" fill="#C59B47" />
-          </svg>
-        </span>
+            <span className="w-4 h-[2px] rounded-full bg-accent mt-0.5 shrink-0" />
+          </span>
+        </motion.div>
       </motion.div>
     </div>
   );

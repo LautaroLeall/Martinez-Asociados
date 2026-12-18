@@ -1,9 +1,8 @@
-// ThermometerSection.jsx — Diagnóstico PyME interactivo y ramificado con avance dinámico
+// ThermometerSection.jsx — Diagnóstico PyME condicional enfocado en detectar puntos débiles
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, GitBranch } from 'lucide-react';
+import { ArrowLeft, GitBranch, RotateCcw } from 'lucide-react';
 import { useThermometer } from '@/hooks/useThermometer';
 import { Alert } from '@/components/ui/Alert';
-import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ThermometerResult } from './ThermometerResult';
 import { ThermometerStepView } from './ThermometerStepView';
@@ -17,191 +16,189 @@ export function ThermometerSection({ onApplyDiagnosticToContact }) {
     direction,
     currentStep,
     answers,
-    profile,
-    touchedProfile,
-    profileFieldErrors,
     stepError,
     isCompleted,
+    completedQuestionsCount,
     remainingStepsCount,
     result,
-    copied,
     selectSingleOption,
     toggleMultiOption,
-    updateProfileField,
-    markProfileTouched,
     goNext,
     goBack,
     jumpToStep,
     reset,
-    copySummary,
   } = useThermometer();
 
-  const totalActive = activeSteps.length;
-  const barRatio = isCompleted ? 100 : Math.round(((stepIndex + 1) / totalActive) * 100);
+  const progressRatio = isCompleted
+    ? 100
+    : Math.round(((stepIndex + 1) / Math.max(1, activeSteps.length)) * 100);
 
   return (
-    <section
-      id="termometro"
-      className="scroll-mt-16 py-12 md:py-16 bg-surface/95 border-b border-border-subtle"
-    >
+    <section id="termometro" className="py-8 md:py-12 bg-transparent">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ScrollReveal>
+        <div className="mb-6">
           <SectionHeader
             align="center"
-            eyebrowTone="gold"
-            eyebrow="Diagnóstico Interactivo · Preguntas Dinámicas"
-            title="Termómetro de Gestión PyME"
-            description="El cuestionario se adapta según tus respuestas sobre ARCA/AFIP, DGR Tucumán, balances, procesos y equipo para devolverte un plan concreto."
-            className="mb-7"
+            eyebrow="Diagnóstico PyME Interactivo"
+            title="Detectá los puntos débiles de tu negocio en 1 minuto"
+            description="Respondé preguntas adaptativas sobre impuestos, caja, balances y equipo. Te mostramos los riesgos concretos y preparamos tu consulta sin pedirte datos dos veces."
           />
-        </ScrollReveal>
+        </div>
 
-        <ScrollReveal delay={0.05}>
-          <div className="bg-surface-canvas border border-border-subtle rounded-panel p-5 sm:p-6 lg:p-7 shadow-card-hover">
-            {/* Indicador dinámico de paso, ramas activas y estado */}
-            <div className="mb-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-primary tabular-nums">
-                  {isCompleted
-                    ? `Diagnóstico emitido · ${totalActive} pasos evaluados`
-                    : `Paso ${stepIndex + 1} de ${totalActive} · ${currentStep?.pillar}`}
-                </span>
-                <span className="text-xs font-medium text-text-secondary tabular-nums">
-                  {isCompleted
-                    ? 'Listo para enviar al estudio'
-                    : remainingStepsCount === 0
-                      ? 'Listo para diagnosticar'
-                      : `Faltan ${remainingStepsCount} ${remainingStepsCount === 1 ? 'paso activo' : 'pasos activos'
-                      }`}
-                </span>
-              </div>
+        <div className="rounded-panel bg-surface border border-border-subtle p-4 sm:p-6 shadow-card-hover">
+          {/* Cabecera de progreso dinámico */}
+          <div className="pb-4 mb-5 border-b border-border-subtle space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+              <span className="text-primary uppercase tracking-[0.06em] tabular-nums">
+                {isCompleted
+                  ? `Diagnóstico completado · ${activeSteps.length} bloques evaluados`
+                  : `Paso ${stepIndex + 1} de ${activeSteps.length} · ${currentStep?.pillar ?? ''}`}
+              </span>
 
-              <div className="w-full h-1.5 bg-primary-light rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-primary rounded-full"
-                  animate={{ width: `${barRatio}%` }}
-                  transition={{ duration: 0.28, ease: EASE_EXECUTIVE }}
-                />
-              </div>
-
-              {/* Chips de ramas condicionales activadas */}
-              {activeBranches.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted mr-1">
-                    <GitBranch className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                    <span>Ramas activas:</span>
-                  </span>
-                  {activeBranches.map((label) => (
-                    <span
-                      key={label}
-                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-light text-primary"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Navegación rápida entre pasos ya recorridos */}
-              {!isCompleted && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {activeSteps.map((step, idx) => {
-                    const isCurrent = idx === stepIndex;
-                    const canJump = idx < stepIndex;
-                    return (
-                      <button
-                        key={step.id}
-                        type="button"
-                        disabled={!canJump && !isCurrent}
-                        onClick={() => canJump && jumpToStep(idx)}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${isCurrent
-                          ? 'bg-primary text-on-primary'
-                          : canJump
-                            ? 'bg-surface border border-border-subtle text-text-secondary hover:border-primary hover:text-primary'
-                            : 'bg-surface-alt text-text-muted/70 cursor-default'
-                          }`}
-                      >
-                        {idx + 1}. {step.pillar}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <span className="text-text-secondary tabular-nums">
+                {isCompleted
+                  ? 'Puntos débiles identificados'
+                  : remainingStepsCount === 0
+                    ? 'Listo para emitir diagnóstico'
+                    : `${completedQuestionsCount} de ${activeSteps.length} respondidos`}
+              </span>
             </div>
 
-            {stepError && (
-              <div className="mb-4">
-                <Alert tone="error">{stepError}</Alert>
+            <div className="w-full h-1.5 bg-surface-alt rounded-full overflow-hidden">
+              <motion.div
+                initial={false}
+                animate={{ width: `${progressRatio}%` }}
+                transition={{ duration: 0.25, ease: EASE_EXECUTIVE }}
+                className="h-full bg-primary rounded-full"
+              />
+            </div>
+
+            {activeBranches.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="inline-flex items-center gap-1 font-semibold text-text-secondary">
+                  <GitBranch className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                  Ramas activadas:
+                </span>
+                {activeBranches.map((label) => (
+                  <span
+                    key={label}
+                    className="px-2 py-0.5 rounded-full bg-primary-light text-on-primary-light font-semibold"
+                  >
+                    {label}
+                  </span>
+                ))}
               </div>
             )}
 
-            <AnimatePresence mode="wait" initial={false}>
-              {!isCompleted && currentStep ? (
-                <motion.div
-                  key={currentStep.id}
-                  initial={{ opacity: 0, x: direction > 0 ? 16 : -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: direction > 0 ? -12 : 12 }}
-                  transition={{ duration: 0.2, ease: EASE_EXECUTIVE }}
-                  className="space-y-4"
-                >
-                  <div>
-                    {currentStep.branchLabel && (
-                      <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-accent-gold mb-1">
-                        Seguimiento condicional · {currentStep.branchLabel}
-                      </p>
-                    )}
-                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-text-primary leading-snug">
-                      {currentStep.question}
-                    </h3>
-                    <p className="text-[13.5px] text-text-secondary mt-1">{currentStep.helper}</p>
-                  </div>
+            {!isCompleted && (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {activeSteps.map((step, idx) => {
+                  const isCurrent = idx === stepIndex;
+                  const answered = Boolean(
+                    answers[step.id] &&
+                      (!Array.isArray(answers[step.id]) || answers[step.id].length > 0)
+                  );
+                  const canJump = idx <= stepIndex || answered;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      disabled={!canJump}
+                      onClick={() => jumpToStep(idx)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${isCurrent
+                        ? 'bg-primary text-on-primary'
+                        : answered
+                          ? 'bg-surface border border-primary/35 text-primary hover:bg-primary-light/40'
+                          : 'bg-surface-alt text-text-muted opacity-70 cursor-not-allowed'
+                        }`}
+                    >
+                      {idx + 1}. {step.pillar}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-                  <ThermometerStepView
-                    step={currentStep}
-                    answers={answers}
-                    profile={profile}
-                    touchedProfile={touchedProfile}
-                    profileFieldErrors={profileFieldErrors}
-                    onSelectSingle={selectSingleOption}
-                    onToggleMulti={toggleMultiOption}
-                    onChangeProfile={updateProfileField}
-                    onBlurProfile={markProfileTouched}
-                    onNext={goNext}
-                  />
+          {stepError && !isCompleted && (
+            <div className="mb-4">
+              <Alert tone="error">{stepError}</Alert>
+            </div>
+          )}
 
-                  {stepIndex > 0 && (
+          <AnimatePresence mode="wait" initial={false}>
+            {!isCompleted && currentStep ? (
+              <motion.div
+                key={currentStep.id}
+                initial={{ opacity: 0, x: direction > 0 ? 14 : -14 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction > 0 ? -12 : 12 }}
+                transition={{ duration: 0.2, ease: EASE_EXECUTIVE }}
+                className="space-y-4"
+              >
+                <div>
+                  {currentStep.branchLabel && (
+                    <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-primary mb-1">
+                      Seguimiento condicional · {currentStep.branchLabel}
+                    </p>
+                  )}
+                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-text-primary leading-snug">
+                    {currentStep.question}
+                  </h3>
+                  <p className="text-[13.5px] text-text-secondary mt-1">{currentStep.helper}</p>
+                </div>
+
+                <ThermometerStepView
+                  step={currentStep}
+                  answers={answers}
+                  isLastStep={stepIndex === activeSteps.length - 1}
+                  onSelectSingle={selectSingleOption}
+                  onToggleMulti={toggleMultiOption}
+                  onNext={goNext}
+                />
+
+                {stepIndex > 0 && (
+                  <div className="pt-2 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={goBack}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary min-h-[38px] px-1 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-primary min-h-[36px] px-2 rounded-lg transition-colors"
                     >
-                      <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Volver al paso anterior</span>
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Pregunta anterior</span>
                     </button>
-                  )}
-                </motion.div>
-              ) : result ? (
+
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text-primary min-h-[36px] px-2 rounded-lg transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Reiniciar</span>
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            ) : (
+              result && (
                 <motion.div
-                  key="diagnostic-result"
+                  key="result"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.24, ease: EASE_EXECUTIVE }}
                 >
                   <ThermometerResult
                     result={result}
-                    copied={copied}
-                    onCopySummary={copySummary}
                     onEditAnswers={goBack}
                     onReset={reset}
                     onApplyToContact={onApplyDiagnosticToContact}
                   />
                 </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        </ScrollReveal>
+              )
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );
