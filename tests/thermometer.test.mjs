@@ -1,5 +1,6 @@
-// thermometer.test.mjs — Pruebas de ramificación condicional, validaciones y diagnóstico PyME
+// thermometer.test.mjs — Pruebas de ramificación condicional enfocada en puntos débiles (sin doble carga ni atajo WA)
 import assert from 'node:assert/strict';
+import { SERVICE_AREAS } from '../src/data/studioConfig.js';
 import { DIAGNOSTIC_STEPS } from '../src/data/thermometerData.js';
 import {
   calculateDiagnosticResult,
@@ -26,6 +27,13 @@ function getOption(stepId, optionId) {
 
 console.log('Ejecutando thermometer.test.mjs...');
 
+runTest('no solicita datos personales duplicados (sin paso profile) dentro del Termómetro', () => {
+  assert.equal(
+    DIAGNOSTIC_STEPS.some((s) => s.id === 'profile' || s.kind === 'profile'),
+    false
+  );
+});
+
 runTest('activa dinámicamente la rama fiscal cuando hay fricción o Monotributo, y la omite si empresa está planificada', () => {
   const monotributoSteps = getActiveDiagnosticSteps({
     stage: getOption('stage', 'monotributo'),
@@ -39,18 +47,9 @@ runTest('activa dinámicamente la rama fiscal cuando hay fricción o Monotributo
     accounting: getOption('accounting', 'ordenado'),
     focus: getOption('focus', 'rrhh'),
   });
-  assert.equal(
-    empresaPlanificadaSteps.some((s) => s.id === 'fiscal_detail'),
-    false
-  );
-  assert.equal(
-    empresaPlanificadaSteps.some((s) => s.id === 'team_detail'),
-    true
-  );
-  assert.equal(
-    empresaPlanificadaSteps.some((s) => s.id === 'balances_detail'),
-    false
-  );
+  assert.equal(empresaPlanificadaSteps.some((s) => s.id === 'fiscal_detail'), false);
+  assert.equal(empresaPlanificadaSteps.some((s) => s.id === 'team_detail'), true);
+  assert.equal(empresaPlanificadaSteps.some((s) => s.id === 'balances_detail'), false);
 });
 
 runTest('activa ramas de balances y equipo según combinación de respuestas', () => {
@@ -68,38 +67,19 @@ runTest('activa ramas de balances y equipo según combinación de respuestas', (
   ]);
 });
 
-runTest('valida pasos single, multi y datos de perfil (nombre y teléfono 381)', () => {
+runTest('valida pasos single y multi correctamente', () => {
   const fiscalDetailStep = DIAGNOSTIC_STEPS.find((s) => s.id === 'fiscal_detail');
-  const emptyMulti = validateDiagnosticStep(fiscalDetailStep, { fiscal_detail: [] }, {});
+  const emptyMulti = validateDiagnosticStep(fiscalDetailStep, { fiscal_detail: [] });
   assert.equal(emptyMulti.valid, false);
   assert.ok(emptyMulti.error);
 
-  const validMulti = validateDiagnosticStep(
-    fiscalDetailStep,
-    { fiscal_detail: [getOption('fiscal_detail', 'retenciones_dgr')] },
-    {}
-  );
+  const validMulti = validateDiagnosticStep(fiscalDetailStep, {
+    fiscal_detail: [getOption('fiscal_detail', 'retenciones_dgr')],
+  });
   assert.equal(validMulti.valid, true);
-
-  const profileStep = DIAGNOSTIC_STEPS.find((s) => s.id === 'profile');
-  const badProfile = validateDiagnosticStep(
-    profileStep,
-    {},
-    { name: '12', phone: '381' }
-  );
-  assert.equal(badProfile.valid, false);
-  assert.ok(badProfile.fieldErrors.name);
-  assert.ok(badProfile.fieldErrors.phone);
-
-  const okProfile = validateDiagnosticStep(
-    profileStep,
-    {},
-    { name: 'Martín González', phone: '381 586-5561' }
-  );
-  assert.equal(okProfile.valid, true);
 });
 
-runTest('emite diagnóstico concreto para PyME reactiva con retenciones DGR y deriva a CPN Nicolás Martínez', () => {
+runTest('expone puntos débiles concretos para PyME reactiva y prepara prefill sin abrir WhatsApp directo', () => {
   const answers = {
     stage: getOption('stage', 'comercio_pyme'),
     fiscal: getOption('fiscal', 'reactivo'),
@@ -112,49 +92,41 @@ runTest('emite diagnóstico concreto para PyME reactiva con retenciones DGR y de
     team_detail: getOption('team_detail', 'procesos_caja'),
     balances_detail: getOption('balances_detail', 'separar_caja'),
   };
-  const profile = {
-    name: 'Martín González',
-    businessName: 'Distribuidora Norte',
-    phone: '381 555-1234',
-    extraNotes: 'Nos retienen SIRCREB todos los meses',
-  };
 
-  const submission = validateDiagnosticSubmission(answers, profile);
-  assert.equal(submission.valid, true);
+  assert.equal(validateDiagnosticSubmission(answers).valid, true);
 
-  const result = calculateDiagnosticResult(answers, profile);
+  const result = calculateDiagnosticResult(answers);
   assert.equal(result.maturityLevel, 'Estado Reactivo');
   assert.ok(result.totalScore < 60);
   assert.equal(result.suggestedLead, 'CPN Nicolás Martínez');
-  assert.equal(result.suggestedArea, 'Impuestos');
+  assert.equal(result.suggestedArea, 'Responsables Inscriptos / Empresas');
+  assert.ok(SERVICE_AREAS.includes(result.suggestedArea));
   assert.ok(result.criticalFindings.some((f) => /SIRCREB/i.test(f)));
   assert.equal(result.actionPlan.length, 3);
-  assert.ok(result.whatsappUrl.startsWith('https://wa.me/5493815865561?text='));
-  assert.match(decodeURIComponent(result.whatsappUrl), /Martín González \(Distribuidora Norte\)/);
-  assert.match(decodeURIComponent(result.whatsappUrl), /SIRCREB/);
+  assert.match(result.prefillReason, /Puntos débiles detectados/);
+  assert.equal(result.whatsappUrl, undefined);
 });
 
-runTest('emite diagnóstico Listo para Escalar y deriva a Lic. Sebastián Martínez en foco RR.HH.', () => {
-  const answers = {
+runTest('deriva a Monotributistas / Impuestos o Procesos y RR.HH. según escala y foco', () => {
+  const monoResult = calculateDiagnosticResult({
+    stage: getOption('stage', 'monotributo'),
+    fiscal: getOption('fiscal', 'cumplimiento_basico'),
+    fiscal_detail: [getOption('fiscal_detail', 'tope_monotributo')],
+    accounting: getOption('accounting', 'basico'),
+    focus: getOption('focus', 'impuestos'),
+  });
+  assert.equal(monoResult.suggestedArea, 'Monotributistas / Impuestos');
+
+  const rrhhResult = calculateDiagnosticResult({
     stage: getOption('stage', 'empresa'),
     fiscal: getOption('fiscal', 'planificado'),
     accounting: getOption('accounting', 'ordenado'),
     focus: getOption('focus', 'rrhh'),
     team_detail: getOption('team_detail', 'reclutamiento'),
-  };
-  const profile = {
-    name: 'Sofía Morales',
-    businessName: 'Constructora del Norte SRL',
-    phone: '381 612-9000',
-  };
-
-  const result = calculateDiagnosticResult(answers, profile);
-  assert.equal(result.totalScore, 97);
-  assert.equal(result.maturityLevel, 'Listo para Escalar');
-  assert.equal(result.suggestedLead, 'Lic. Sebastián Martínez');
-  assert.equal(result.suggestedArea, 'Reclutamiento RR.HH.');
-  assert.equal(result.activeBranches.length, 1);
-  assert.equal(result.actionPlan.length, 3);
+  });
+  assert.equal(rrhhResult.totalScore, 97);
+  assert.equal(rrhhResult.suggestedLead, 'Lic. Sebastián Martínez');
+  assert.equal(rrhhResult.suggestedArea, 'Procesos y RR.HH.');
 });
 
 runTest('lanza error claro si faltan respuestas activas al calcular el resultado', () => {

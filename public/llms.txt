@@ -1,4 +1,4 @@
-# Martínez & Asociados — Asesores Contables
+# Martínez & Asociados — Asesores de Negocio
 
 > Estudio contable e impositivo en San Luis 309, San Miguel de Tucumán. Impuestos (ARCA/AFIP, DGR Tucumán, TEM), balances CGCET, auditoría, procesos y RR.HH. para PyMEs.
 
@@ -11,11 +11,15 @@
 - Sitio web: https://martinez-asociadoss.vercel.app/
 
 ## Cinco Áreas de Servicio
-- Asesoría Integral de Impuestos: Presentamos tus impuestos en término (Monotributo, IVA, DGR Tucumán y TEM) con planificación preventiva.
-- Contabilidad y Estados Contables: Ordenamos tus ingresos y gastos, preparamos balances certificados ante el CGCET y medimos tu ganancia real.
-- Auditoría Externa e Interna: Revisamos cajas, stock y circuitos operativos para detectar desvíos o errores y resguardar tu patrimonio.
-- Asesoramiento y Diseño de Procesos: Estructuramos compras, caja, cobranzas y tableros de datos para que tu negocio funcione sin depender solo de vos.
-- Reclutamiento de Personal y RR.HH.: Seleccionamos perfiles confiables para tu equipo y liquidamos sueldos y cargas sociales sin errores.
+- Altas, encuadre inicial y facturación electrónica: Dejamos tu actividad formalizada desde el día uno con la categoría correcta y facturación lista.
+- Control mensual de facturación, topes y recategorización: Seguimiento mes a mes para que nunca te excluyan de oficio por pasarte de categoría.
+- Acompañamiento para pasar a Responsable Inscripto: Si tu negocio creció y estás cerca del tope, proyectamos los números antes de dar el salto.
+- Impuestos mensuales y planificación tributaria: Liquidaciones anticipadas para prever tu caja mes a mes en nación, provincia y municipio.
+- Estados Contables certificados (CGCET) y Auditoría: Balances claros listos para bancos, licitaciones y socios, junto con control de caja y stock.
+- Sueldos, F.931, Reclutamiento y Diseño de Procesos: Liquidación laboral sin errores, selección de personal confiable y circuitos ordenados.
+- Certificaciones de ingresos y contables ante el CGCET: Documentación legalizada para bancos, alquileres, créditos, licitaciones o garantías.
+- Recupero de retenciones bancarias (SIRCREB / DGR): Frenamos descuentos excesivos en tu cuenta bancaria y gestionamos devoluciones o exclusiones.
+- Altas rápidas, trámites ARCA/DGR y regularizaciones: Soluciones puntuales para deudas, intimaciones, planes de facilidades y segundas opiniones.
 
 ## Equipo Multidisciplinario
 - CPN Nicolás Martínez (Contador Público Nacional) — Impuestos y Auditoría
