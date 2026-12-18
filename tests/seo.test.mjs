@@ -16,9 +16,9 @@ import {
   buildSitemapXml,
   buildStructuredData,
 } from '../src/lib/seoConfig.js';
-import { SERVICE_MODULES } from '../src/data/servicesData.js';
+import { SERVICE_CATEGORY_TABS, SERVICE_MODULES } from '../src/data/servicesData.js';
 import { TEAM_MEMBERS } from '../src/data/teamData.js';
-import { FAQ_ITEMS } from '../src/data/resourcesData.js';
+import { FAQ_ITEMS } from '../src/data/faqData.js';
 
 const FRONT_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -84,6 +84,8 @@ runTest('JSON-LD incluye AccountingService (logo PNG, og-banner, San Luis 309, 5
   const faq = schema['@graph'].find((item) => item['@type'] === 'FAQPage');
   assert.ok(faq);
   assert.equal(faq.mainEntity.length, FAQ_ITEMS.length);
+  assert.ok(faq.mainEntity.length >= 10, 'FAQPage debe incluir el catálogo completo de faqData.js');
+  assert.ok(faq.mainEntity.some((q) => /\$20\.000/.test(q.acceptedAnswer.text)));
 });
 
 runTest('builders generan robots.txt, sitemap.xml con image:image, manifest.json con PNGs, llms.txt y security.txt válidos', () => {
@@ -101,7 +103,8 @@ runTest('builders generan robots.txt, sitemap.xml con image:image, manifest.json
   );
 
   const manifest = JSON.parse(buildManifestJson());
-  assert.equal(manifest.theme_color, '#0D5257');
+  assert.equal(manifest.theme_color, '#08565E');
+  assert.equal(manifest.background_color, '#F4F3EB');
   assert.equal(manifest.lang, 'es-AR');
   assert.ok(manifest.icons.some((icon) => icon.src === '/icon-192.png' && icon.sizes === '192x192'));
   assert.ok(manifest.icons.some((icon) => icon.src === '/icon-512.png' && icon.sizes === '512x512'));
@@ -116,9 +119,9 @@ runTest('builders generan robots.txt, sitemap.xml con image:image, manifest.json
   assert.match(buildSecurityTxt(), /Contact: https:\/\/wa\.me\/5493815865561/);
 });
 
-runTest('activos visuales iOS, favicon.ico, PWA, og-banner (<300KB WhatsApp) y fotos del equipo optimizadas', () => {
+runTest('activos visuales iOS, favicon.ico, PWA, og-banner (<100KB WhatsApp), logos recortados y fotos del equipo', () => {
   const pngSpecs = [
-    { file: 'og-banner.png', w: 1200, h: 630, maxBytes: 300 * 1024 },
+    { file: 'og-banner.png', w: 1200, h: 630, maxBytes: 100 * 1024 },
     { file: 'apple-touch-icon.png', w: 180, h: 180, maxBytes: 50 * 1024 },
     { file: 'icon-192.png', w: 192, h: 192, maxBytes: 50 * 1024 },
     { file: 'icon-512.png', w: 512, h: 512, maxBytes: 100 * 1024 },
@@ -145,6 +148,20 @@ runTest('activos visuales iOS, favicon.ico, PWA, og-banner (<300KB WhatsApp) y f
   assert.equal(icoBuf.readUInt16LE(0), 0);
   assert.equal(icoBuf.readUInt16LE(2), 1);
   assert.ok(icoBuf.readUInt16LE(4) >= 2, 'favicon.ico debe contener múltiples tamaños');
+
+  const brandAssets = [
+    'monogram-slate.png',
+    'monogram-white.png',
+    'monogram-cream.png',
+    'logo-horizontal-white.png',
+    'logo-vertical-white.png',
+  ];
+  for (const file of brandAssets) {
+    const absBrand = path.join(FRONT_ROOT, 'public', 'images', 'brand', file);
+    assert.equal(fs.existsSync(absBrand), true, `Falta logo oficial recortado: public/images/brand/${file}`);
+    const info = readPngDimensions(absBrand);
+    assert.ok(info.bytes <= 40 * 1024, `${file} supera 40 KB (${Math.round(info.bytes / 1024)} KB)`);
+  }
 
   const teamDir = path.join(FRONT_ROOT, 'public', 'images', 'team');
   const teamFiles = fs.readdirSync(teamDir).filter((f) => f.endsWith('.jpg'));
@@ -193,6 +210,39 @@ runTest('plugin SEO/GEO genera todos los artefactos en public/ y dist/ + OG/iOS/
     assert.match(distHtml, /"FAQPage"/);
     assert.match(distHtml, /"San Luis 309"/);
   }
+});
+
+runTest('3 pestañas de servicios, CSP connect-src para Google Apps Script, .env.example y script Excel/Sheets', () => {
+  assert.deepEqual(
+    SERVICE_CATEGORY_TABS.map((t) => t.id),
+    ['monotributistas', 'empresas', 'tramites']
+  );
+
+  const vercelJson = JSON.parse(
+    fs.readFileSync(path.join(FRONT_ROOT, 'vercel.json'), 'utf8')
+  );
+  const cspHeader = vercelJson.headers
+    .flatMap((h) => h.headers)
+    .find((h) => h.key === 'Content-Security-Policy');
+  assert.ok(cspHeader, 'Falta Content-Security-Policy en vercel.json');
+  assert.match(
+    cspHeader.value,
+    /connect-src 'self' https:\/\/script\.google\.com https:\/\/script\.googleusercontent\.com/
+  );
+  assert.ok(
+    Array.isArray(vercelJson.rewrites) &&
+      vercelJson.rewrites.some((r) => r.source === '/(.*)' && r.destination === '/index.html'),
+    'vercel.json debe reescribir rutas SPA a /index.html para evitar 404 al recargar'
+  );
+
+  const gsPath = path.join(FRONT_ROOT, 'scripts', 'googleAppsScriptLeads.gs');
+  assert.equal(fs.existsSync(gsPath), true, 'Falta scripts/googleAppsScriptLeads.gs');
+  const gsContent = fs.readFileSync(gsPath, 'utf8');
+  assert.match(gsContent, /Estado Pago/);
+  assert.match(gsContent, /Canal Preferido/);
+
+  const envExample = fs.readFileSync(path.join(FRONT_ROOT, '.env.example'), 'utf8');
+  assert.match(envExample, /VITE_LEADS_WEBHOOK_URL/);
 });
 
 console.log(`✔ seo.test.mjs OK (${passed} pruebas pasadas)`);
