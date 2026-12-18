@@ -115,12 +115,65 @@ function checkSemanticAndPortraitGuards() {
     reportError('TeamPortrait.jsx debe usar object-top para no recortar rostros');
   }
 
-  const serviceDrawer = fs.readFileSync(
-    path.join(SRC_DIR, 'features', 'services', 'ServiceDetailDrawer.jsx'),
+  const servicesSection = fs.readFileSync(
+    path.join(SRC_DIR, 'features', 'services', 'ServicesBentoSection.jsx'),
     'utf8'
   );
-  if (!serviceDrawer.includes('object-top')) {
-    reportError('ServiceDetailDrawer.jsx debe usar object-top en LeadAvatar');
+  if (!servicesSection.includes('object-top')) {
+    reportError('ServicesBentoSection.jsx debe usar object-top en avatares de referentes');
+  }
+
+  // Verificar que Hero, FloatingWhatsApp y ThermometerResult no salteen el embudo de pago hacia wa.me directo
+  const guardedFunnelFiles = [
+    path.join(SRC_DIR, 'features', 'hero', 'HeroSection.jsx'),
+    path.join(SRC_DIR, 'components', 'layout', 'FloatingWhatsApp.jsx'),
+    path.join(SRC_DIR, 'features', 'thermometer', 'ThermometerResult.jsx'),
+  ];
+  for (const filePath of guardedFunnelFiles) {
+    const text = fs.readFileSync(filePath, 'utf8');
+    if (/wa\.me|buildWhatsAppUrl/i.test(text)) {
+      reportError(`${path.relative(FRONT_ROOT, filePath)} no debe abrir WhatsApp directo salteando el flujo de pago`);
+    }
+  }
+
+  // Verificar que no existan restos huérfanos del módulo eliminado de Vencimientos
+  const removedResourcesDir = path.join(SRC_DIR, 'features', 'resources');
+  if (fs.existsSync(removedResourcesDir)) {
+    reportError('src/features/resources/ debía eliminarse al quitar Vencimientos');
+  }
+  const removedResourcesData = path.join(SRC_DIR, 'data', 'resourcesData.js');
+  if (fs.existsSync(removedResourcesData)) {
+    reportError('src/data/resourcesData.js debía eliminarse al quitar Vencimientos');
+  }
+
+  // Verificar que LocationCard.jsx fue eliminado (Contacto limpio y centrado)
+  const removedLocationCard = path.join(SRC_DIR, 'features', 'contact', 'LocationCard.jsx');
+  if (fs.existsSync(removedLocationCard)) {
+    reportError('src/features/contact/LocationCard.jsx debe mantenerse eliminado');
+  }
+
+  // Regla estricta: cero números de teléfono del estudio visibles en componentes .jsx públicos o en <body> de index.html
+  const publicPhoneRe = /3815[\s-]*86[\s-]*5561|3815865561|586-5561|whatsappDisplay/i;
+  const checkNoPublicPhone = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) checkNoPublicPhone(p);
+      else if (/\.jsx$/i.test(entry.name)) {
+        const txt = fs.readFileSync(p, 'utf8');
+        if (publicPhoneRe.test(txt)) {
+          reportError(
+            `Teléfono público o whatsappDisplay expuesto en ${path.relative(FRONT_ROOT, p)} (solo permitido en enlace interno wa.me del Paso 3)`
+          );
+        }
+      }
+    }
+  };
+  checkNoPublicPhone(SRC_DIR);
+
+  const indexHtmlContent = fs.readFileSync(INDEX_HTML, 'utf8');
+  const bodyMatch = indexHtmlContent.match(/<body[\s\S]*<\/body>/i);
+  if (bodyMatch && /3815[\s-]*86[\s-]*5561|3815865561|586-5561/i.test(bodyMatch[0])) {
+    reportError('El <body> visible de index.html no debe mostrar números de teléfono del estudio');
   }
 
   // Asegurar un único <h1> dentro de src/features/
