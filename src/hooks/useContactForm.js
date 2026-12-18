@@ -1,65 +1,116 @@
-// useContactForm.js — Estado adaptativo por área/temas, validaciones reales y persistencia segura al recargar
+// useContactForm.js — Flujo estricto de 3 pasos: Datos + Sheets/Excel -> Transferencia $20.000 -> WhatsApp
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getContactAreaConfig } from '@/data/contactTopicsData';
+import { CONSULTATION_CHANNELS } from '@/data/studioConfig';
 import {
-  CONSULTATION_MODALITIES,
-  CONSULTATION_URGENCIES,
-} from '@/data/studioConfig';
-import {
+  buildCombinedReason,
   buildContactWhatsAppMessage,
   buildContactWhatsAppUrl,
 } from '@/lib/contact';
+import {
+  buildLeadSheetPayload,
+  confirmLeadPaymentInSheets,
+  submitLeadToSheets,
+} from '@/lib/leadsApi';
 import { readStorage, writeStorage } from '@/lib/storage';
 import {
+  canUnlockWhatsApp,
   formatTucumanPhone,
   generateReferenceCode,
   isValidSavedConsultation,
   validateContactForm,
+  validatePaymentConfirmation,
 } from '@/lib/validators';
 import { useCopyFeedback } from './useCopyFeedback';
 
-const CONSULTATION_STORAGE_KEY = 'martinez_consultations_v1';
+const CONSULTATION_STORAGE_KEY = 'martinez_consultations_v2';
+
+const INITIAL_TOUCHED = {
+  area: false,
+  firstName: false,
+  lastName: false,
+  email: false,
+  phone: false,
+  channel: false,
+  reason: false,
+};
 
 export function useContactForm({
   preselectedArea,
-  diagnosticContext,
-  highlightToken,
+  prefillReason = '',
+  diagnosticContext = '',
+  highlightToken = 0,
   onClearContext,
 }) {
-  const [name, setName] = useState('');
-  const [company, setCompany] = useState('');
-  const [phone, setPhone] = useState('');
+  const [step, setStep] = useState(1);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [notes, setNotes] = useState('');
+  const [phone, setPhone] = useState('');
+  const [channel, setChannel] = useState(CONSULTATION_CHANNELS[0].value);
   const [selectedTopicIds, setSelectedTopicIds] = useState([]);
-  const [modality, setModality] = useState(CONSULTATION_MODALITIES[0].value);
-  const [urgency, setUrgency] = useState(CONSULTATION_URGENCIES[1].value);
+  const [reason, setReason] = useState('');
 
-  const [touched, setTouched] = useState({
-    name: false,
-    phone: false,
-    email: false,
-    notes: false,
-  });
-  const [shake, setShake] = useState({ name: false, phone: false, email: false });
+  const [touched, setTouched] = useState(INITIAL_TOUCHED);
+  const [shake, setShake] = useState({});
   const [highlighted, setHighlighted] = useState(false);
 
-  const [submittedRecord, setSubmittedRecord] = useState(null);
+  const [isSavingStep1, setIsSavingStep1] = useState(false);
+  const [savedLead, setSavedLead] = useState(null);
+
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [receiptNumber, setReceiptNumber] = useState('');
+  const [paymentTouched, setPaymentTouched] = useState(false);
+  const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
+  const [step3Confirmed, setStep3Confirmed] = useState(false);
+
   const [lastSavedRecord, setLastSavedRecord] = useState(null);
   const { copied, copyText } = useCopyFeedback();
-
-  const nameInputRef = useRef(null);
+  const firstNameInputRef = useRef(null);
 
   const areaConfig = useMemo(() => getContactAreaConfig(preselectedArea), [preselectedArea]);
 
-  // Al cambiar de área, descartamos temas específicos que no pertenecen a la nueva área
+  // Al cambiar de área, conservamos solo temas que pertenezcan a esa área
   useEffect(() => {
     const allowedIds = new Set(areaConfig.topics.map((t) => t.id));
     setSelectedTopicIds((prev) => prev.filter((id) => allowedIds.has(id)));
-    setSubmittedRecord(null);
   }, [areaConfig]);
 
-  // Recuperación segura al recargar (F5): valida la estructura antes de hidratar
+  // Precarga automática de motivo/tema cuando el usuario llega desde Servicios, Diagnóstico o Vencimientos
+  useEffect(() => {
+    if (!highlightToken) return undefined;
+
+    if (prefillReason) {
+      const matchedTopic = areaConfig.topics.find(
+        (t) => t.label.toLowerCase() === prefillReason.trim().toLowerCase()
+      );
+      if (matchedTopic) {
+        setSelectedTopicIds([matchedTopic.id]);
+      } else {
+        setReason(prefillReason);
+      }
+    }
+
+    setStep(1);
+    setSavedLead(null);
+    setPaymentConfirmed(false);
+    setReceiptNumber('');
+    setPaymentTouched(false);
+    setStep3Confirmed(false);
+    setHighlighted(true);
+
+    const focusTimer = window.setTimeout(() => {
+      firstNameInputRef.current?.focus({ preventScroll: true });
+    }, 280);
+    const clearTimer = window.setTimeout(() => setHighlighted(false), 900);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [highlightToken, prefillReason, areaConfig.topics]);
+
+  // Recuperación segura al recargar (F5)
   useEffect(() => {
     const stored = readStorage(CONSULTATION_STORAGE_KEY, []);
     if (Array.isArray(stored)) {
@@ -67,20 +118,6 @@ export function useContactForm({
       if (validFirst) setLastSavedRecord(validFirst);
     }
   }, []);
-
-  useEffect(() => {
-    if (!highlightToken) return undefined;
-    setSubmittedRecord(null);
-    setHighlighted(true);
-    const focusTimer = window.setTimeout(() => {
-      nameInputRef.current?.focus({ preventScroll: true });
-    }, 320);
-    const clearTimer = window.setTimeout(() => setHighlighted(false), 900);
-    return () => {
-      window.clearTimeout(focusTimer);
-      window.clearTimeout(clearTimer);
-    };
-  }, [highlightToken]);
 
   const triggerShake = useCallback((field) => {
     setShake((prev) => ({ ...prev, [field]: true }));
@@ -95,145 +132,270 @@ export function useContactForm({
       .map((topic) => topic.label);
   }, [areaConfig.topics, selectedTopicIds]);
 
-  const validation = validateContactForm({ name, phone, email, notes });
-
-  const formPayload = {
-    name,
-    company,
-    phone,
-    email,
+  const validation = validateContactForm({
     area: preselectedArea,
+    firstName,
+    lastName,
+    email,
+    phone,
+    channel,
+    reason,
     topics: selectedTopicLabels,
-    modality,
-    urgency,
-    notes,
-    diagnosticContext: diagnosticContext || undefined,
-  };
+  });
 
-  const liveMessage = buildContactWhatsAppMessage(formPayload);
-  const liveWhatsAppUrl = buildContactWhatsAppUrl(formPayload);
+  const paymentValidation = validatePaymentConfirmation({
+    confirmed: paymentConfirmed,
+    receiptNumber,
+  });
+
+  const whatsappUnlocked = canUnlockWhatsApp({
+    step1Saved: Boolean(savedLead),
+    paymentConfirmed: step3Confirmed,
+    referenceId: savedLead?.id,
+  });
+
+  const finalWhatsAppMessage = useMemo(() => {
+    if (!savedLead) return '';
+    return buildContactWhatsAppMessage({
+      referenceId: savedLead.id,
+      firstName: savedLead.firstName,
+      lastName: savedLead.lastName,
+      area: savedLead.area,
+      channel: savedLead.channel,
+      email: savedLead.email,
+      phone: savedLead.phone,
+      topics: savedLead.topics,
+      reason: savedLead.reason,
+      receiptNumber,
+      diagnosticContext: savedLead.diagnosticContext,
+    });
+  }, [savedLead, receiptNumber]);
+
+  const finalWhatsAppUrl = useMemo(() => {
+    if (!whatsappUnlocked) return null;
+    return buildContactWhatsAppUrl({
+      referenceId: savedLead.id,
+      firstName: savedLead.firstName,
+      lastName: savedLead.lastName,
+      area: savedLead.area,
+      channel: savedLead.channel,
+      email: savedLead.email,
+      phone: savedLead.phone,
+      topics: savedLead.topics,
+      reason: savedLead.reason,
+      receiptNumber,
+      diagnosticContext: savedLead.diagnosticContext,
+    });
+  }, [whatsappUnlocked, savedLead, receiptNumber]);
 
   const toggleTopic = useCallback((topicId) => {
-    setSubmittedRecord(null);
     setSelectedTopicIds((prev) =>
       prev.includes(topicId) ? prev.filter((id) => id !== topicId) : [...prev, topicId]
     );
   }, []);
 
   const handleFieldChange = useCallback((field, rawValue) => {
-    setSubmittedRecord(null);
-    if (field === 'name') setName(rawValue);
-    else if (field === 'company') setCompany(rawValue);
-    else if (field === 'phone') setPhone(formatTucumanPhone(rawValue));
+    if (field === 'firstName') setFirstName(rawValue);
+    else if (field === 'lastName') setLastName(rawValue);
     else if (field === 'email') setEmail(rawValue);
-    else if (field === 'notes') setNotes(rawValue);
-    else if (field === 'modality') setModality(rawValue);
-    else if (field === 'urgency') setUrgency(rawValue);
+    else if (field === 'phone') setPhone(formatTucumanPhone(rawValue));
+    else if (field === 'channel') setChannel(rawValue);
+    else if (field === 'reason') setReason(rawValue);
   }, []);
 
   const handleFieldBlur = useCallback(
     (field) => {
       setTouched((prev) => ({ ...prev, [field]: true }));
-      if (field === 'name' && !validation.fields.name.valid) triggerShake('name');
-      if (field === 'phone' && !validation.fields.phone.valid) triggerShake('phone');
-      if (field === 'email' && !validation.fields.email.valid) triggerShake('email');
+      if (validation.fields[field] && !validation.fields[field].valid) {
+        triggerShake(field);
+      }
     },
     [triggerShake, validation.fields]
   );
 
-  const handleCopyMessage = useCallback(
-    (overrideText) => {
-      const text = overrideText ?? submittedRecord?.message ?? liveMessage;
-      copyText(text);
-    },
-    [copyText, liveMessage, submittedRecord]
-  );
-
-  const handleSubmit = useCallback(
-    (event) => {
+  // Paso 1 -> Guarda automáticamente en Excel / Google Sheets (o fallback local) y habilita Paso 2
+  const handleSubmitStep1 = useCallback(
+    async (event) => {
       event.preventDefault();
-      setTouched({ name: true, phone: true, email: true, notes: true });
+      setTouched({
+        area: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        channel: true,
+        reason: true,
+      });
 
-      if (!validation.fields.name.valid) triggerShake('name');
-      if (!validation.fields.phone.valid) triggerShake('phone');
-      if (!validation.fields.email.valid) triggerShake('email');
+      Object.entries(validation.fields).forEach(([key, res]) => {
+        if (!res.valid) triggerShake(key);
+      });
+
       if (!validation.valid) return;
 
+      setIsSavingStep1(true);
+      const referenceId = generateReferenceCode('CON');
+      const leadPayload = buildLeadSheetPayload({
+        referenceId,
+        area: preselectedArea,
+        responsable: areaConfig.lead,
+        firstName,
+        lastName,
+        email,
+        phone,
+        channel,
+        topics: selectedTopicLabels,
+        reason,
+        diagnosticContext,
+      });
+
+      const syncResult = await submitLeadToSheets(leadPayload);
+
       const record = {
-        id: generateReferenceCode('CON'),
+        id: referenceId,
         createdAt: new Date().toLocaleString('es-AR', {
           day: '2-digit',
           month: '2-digit',
           hour: '2-digit',
           minute: '2-digit',
         }),
-        name: name.trim(),
-        company: company.trim(),
         area: preselectedArea,
+        responsable: areaConfig.lead,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        channel,
         topics: selectedTopicLabels,
-        modality,
-        urgency,
-        message: liveMessage,
-        whatsappUrl: liveWhatsAppUrl,
+        reason: reason.trim(),
+        combinedReason: buildCombinedReason(selectedTopicLabels, reason),
+        diagnosticContext: diagnosticContext || '',
+        syncMode: syncResult.mode,
+        message: buildContactWhatsAppMessage({
+          referenceId,
+          firstName,
+          lastName,
+          area: preselectedArea,
+          channel,
+          email,
+          phone,
+          topics: selectedTopicLabels,
+          reason,
+          diagnosticContext,
+        }),
       };
 
-      setSubmittedRecord(record);
+      setSavedLead(record);
       setLastSavedRecord(record);
 
       const prevList = readStorage(CONSULTATION_STORAGE_KEY, []);
       const safePrev = Array.isArray(prevList) ? prevList.filter(isValidSavedConsultation) : [];
       writeStorage(CONSULTATION_STORAGE_KEY, [record, ...safePrev].slice(0, 5));
 
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(liveMessage).catch(() => { });
-      }
+      setIsSavingStep1(false);
+      setStep(2);
     },
     [
-      company,
-      liveMessage,
-      liveWhatsAppUrl,
-      modality,
-      name,
+      areaConfig.lead,
+      channel,
+      diagnosticContext,
+      email,
+      firstName,
+      lastName,
+      phone,
       preselectedArea,
+      reason,
       selectedTopicLabels,
       triggerShake,
-      urgency,
       validation,
     ]
   );
 
+  // Paso 2 -> Confirma transferencia de $20.000, actualiza Sheets/Excel y habilita Paso 3 (WhatsApp)
+  const handleConfirmPayment = useCallback(
+    async (event) => {
+      event.preventDefault();
+      setPaymentTouched(true);
+
+      if (!savedLead || !paymentValidation.valid) {
+        return;
+      }
+
+      setIsConfirmingPayment(true);
+      await confirmLeadPaymentInSheets({
+        referencia: savedLead.id,
+        comprobante: receiptNumber.trim(),
+      });
+
+      setStep3Confirmed(true);
+      setIsConfirmingPayment(false);
+      setStep(3);
+    },
+    [paymentValidation.valid, receiptNumber, savedLead]
+  );
+
+  const handleEditStep1 = useCallback(() => {
+    setStep(1);
+    setStep3Confirmed(false);
+  }, []);
+
+  const handleCopyMessage = useCallback(
+    (overrideText) => {
+      copyText(overrideText ?? finalWhatsAppMessage);
+    },
+    [copyText, finalWhatsAppMessage]
+  );
+
   const handleReset = useCallback(() => {
-    setName('');
-    setCompany('');
-    setPhone('');
+    setStep(1);
+    setFirstName('');
+    setLastName('');
     setEmail('');
-    setNotes('');
+    setPhone('');
+    setChannel(CONSULTATION_CHANNELS[0].value);
     setSelectedTopicIds([]);
-    setTouched({ name: false, phone: false, email: false, notes: false });
-    setSubmittedRecord(null);
+    setReason('');
+    setTouched(INITIAL_TOUCHED);
+    setSavedLead(null);
+    setPaymentConfirmed(false);
+    setReceiptNumber('');
+    setPaymentTouched(false);
+    setStep3Confirmed(false);
     onClearContext?.();
-    window.setTimeout(() => nameInputRef.current?.focus({ preventScroll: true }), 60);
+    window.setTimeout(() => firstNameInputRef.current?.focus({ preventScroll: true }), 60);
   }, [onClearContext]);
 
   return {
+    step,
     areaConfig,
     selectedTopicIds,
-    values: { name, company, phone, email, notes, modality, urgency },
+    values: { firstName, lastName, email, phone, channel, reason },
     touched,
     shake,
     highlighted,
     validation,
-    liveMessage,
-    liveWhatsAppUrl,
-    submittedRecord,
+    isSavingStep1,
+    savedLead,
+    paymentConfirmed,
+    receiptNumber,
+    paymentTouched,
+    paymentValidation,
+    isConfirmingPayment,
+    whatsappUnlocked,
+    finalWhatsAppMessage,
+    finalWhatsAppUrl,
     lastSavedRecord,
     copied,
-    nameInputRef,
+    firstNameInputRef,
+    setPaymentConfirmed,
+    setReceiptNumber,
     toggleTopic,
     handleFieldChange,
     handleFieldBlur,
+    handleSubmitStep1,
+    handleConfirmPayment,
+    handleEditStep1,
     handleCopyMessage,
-    handleSubmit,
     handleReset,
   };
 }
